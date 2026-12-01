@@ -83,8 +83,7 @@
               }">{{ t.status | titlecase }}</span>
           </div>
           <div class="thesis-media" [class.img-done]="t.status == 'done'">
-            <img *ngIf="t.imgUrl; else noImg" [src]="t.imgUrl" alt="" loading="lazy" decoding="async"
-              [class.fit-contain]="contain.has(t.id)" (load)="onImgLoad($event, t)">
+            <img *ngIf="t.imgUrl; else noImg" [src]="t.imgUrl" alt="" loading="lazy" decoding="async">
             <ng-template #noImg>
               <img [src]="placeholderImg" alt="" loading="lazy" decoding="async" [style.filter]="'hue-rotate(' + hue(t.id) + 'deg)'">
             </ng-template>

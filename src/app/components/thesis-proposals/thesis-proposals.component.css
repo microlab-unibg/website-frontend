@@ -195,9 +195,8 @@
 }
 
 /*
- * Thesis picture: same frame for every card (8px side margins, 200px tall, rounded).
- * Photos fill the frame; diagrams, logos and screenshots whose shape is far from
- * the frame's are shown whole instead of being cropped.
+ * Thesis picture: same frame for every card (8px side margins, 200px tall, rounded),
+ * always filled by the image.
  */
 .thesis-media {
   height: 200px;
@@ -213,11 +212,6 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-
-.thesis-media img.fit-contain {
-  object-fit: contain;
-  padding: 10px;
 }
 
 .thesis-media.skeleton {
