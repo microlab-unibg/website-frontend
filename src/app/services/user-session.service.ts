@@ -1,23 +1,21 @@
-import { SocialAuthService, SocialUser } from '@abacritt/angularx-social-login';
-import { Injectable, OnDestroy } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { BehaviorSubject, Observable, Subject } from 'rxjs';
+import { BehaviorSubject, Observable } from 'rxjs';
 
+/** Subset of the Google SocialUser that the site actually uses. */
+export interface AdminUser {
+  name?: string;
+  email?: string;
+  photoUrl?: string;
+}
 
+const STORAGE_KEY = 'microlab-user';
 
 @Injectable({
   providedIn: 'root'
 })
-export class UserSessionService implements OnDestroy {
-  destroyed$ = new Subject<boolean>();
-
-  public currentUserSubject: BehaviorSubject<SocialUser>;
-  public currentUser$: Observable<SocialUser>;
-
-  public loggedSubject: BehaviorSubject<boolean>;
-  public logged$: Observable<boolean>;
-
-  private forbiddenPaths = ['/thesis-proposals', '/research-interest']
+export class UserSessionService {
+  private forbiddenPaths = ['/thesis-proposals/thesis-form'];
   private authorized = [
     'luigi.gaioni@unibg.it',
     'gianluca.traversi@unibg.it',
@@ -28,58 +26,56 @@ export class UserSessionService implements OnDestroy {
     'paolo.lazzaroni@unibg.it',
     'luca.ghislotti@unibg.it',
     'stefano.sanvito@unibg.it',
-    'matteo.verzeroli@unibg.it']
+    'matteo.verzeroli@unibg.it'
+  ];
 
-  constructor(public router: Router) {
-    let isLogged = false;
-    if (this.getCurrentUser().email) {
-      isLogged = true
-    } else { isLogged = false }
+  readonly currentUserSubject: BehaviorSubject<AdminUser>;
+  readonly currentUser$: Observable<AdminUser>;
+  readonly loggedSubject: BehaviorSubject<boolean>;
+  readonly logged$: Observable<boolean>;
 
-    this.currentUserSubject = new BehaviorSubject<SocialUser>(Object.assign(new SocialUser, JSON.parse(localStorage.getItem('microlab-user')!)));
+  constructor(private router: Router) {
+    const user = this.getCurrentUser();
+    this.currentUserSubject = new BehaviorSubject<AdminUser>(user);
     this.currentUser$ = this.currentUserSubject.asObservable();
-
-    this.loggedSubject = new BehaviorSubject<boolean>(false)
-    this.logged$ = this.loggedSubject.asObservable()
-    this.loggedSubject.next(isLogged)
-
+    this.loggedSubject = new BehaviorSubject<boolean>(!!user.email && this.isAuthorized(user.email));
+    this.logged$ = this.loggedSubject.asObservable();
   }
 
-
-  getCurrentUser() {
-    return Object.assign(new SocialUser, JSON.parse(localStorage.getItem('microlab-user') || '{}'));
+  private isAuthorized(email: string): boolean {
+    return this.authorized.includes(email.toLowerCase());
   }
 
-  saveUserData(user: SocialUser) {
-    if (this.authorized.includes(user.email.toLowerCase())) {
-      console.log(user.name + ' authorized')
-      localStorage.setItem('microlab-user', JSON.stringify(user));
-      this.currentUserSubject.next(user)
-      this.loggedSubject.next(true)
+  getCurrentUser(): AdminUser {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') ?? {};
+    } catch {
+      return {};
     }
-    else {
-      this.loggedSubject.next(false)
-      this.router.navigate(['/unauthorized'])
-
-
-    }
-
   }
 
+  saveUserData(user: AdminUser | null) {
+    if (user?.email && this.isAuthorized(user.email)) {
+      const stored: AdminUser = { name: user.name, email: user.email, photoUrl: user.photoUrl };
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
+      } catch { /* private mode: keep the session in memory only */ }
+      this.currentUserSubject.next(stored);
+      this.loggedSubject.next(true);
+    } else if (user) {
+      this.loggedSubject.next(false);
+      this.router.navigate(['/unauthorized']);
+    }
+  }
 
   signOut(): void {
-    this.loggedSubject.next(false)
-    this.currentUserSubject.next(Object.assign(new SocialUser, JSON.parse('{}')))
-    localStorage.removeItem('microlab-user');
-
-    if (this.forbiddenPaths.includes(this.router.url)) {
-      this.router.navigate(['/work-in-progress'])
-
+    this.loggedSubject.next(false);
+    this.currentUserSubject.next({});
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch { /* ignore */ }
+    if (this.forbiddenPaths.some(p => this.router.url.startsWith(p))) {
+      this.router.navigate(['/thesis-proposals']);
     }
-  }
-
-  ngOnDestroy() {
-    this.destroyed$.next(true);
-    this.destroyed$.unsubscribe();
   }
 }

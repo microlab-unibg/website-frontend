@@ -20,6 +20,7 @@ type ThesisRow = {
 
 const BUCKET = 'thesis';
 const TABLE = 'thesis_proposals';
+const COLUMNS = 'id,title,description,bachelor,master,status,author,email,date,img_ref,pdf_ref';
 
 @Injectable({
   providedIn: 'root'
@@ -32,7 +33,10 @@ export class SupabaseService {
     if (!url || !anonKey) {
       console.warn('Supabase url/anonKey are not configured in environment.');
     }
-    this.client = createClient(url || 'https://placeholder.supabase.co', anonKey || 'placeholder');
+    this.client = createClient(url || 'https://placeholder.supabase.co', anonKey || 'placeholder', {
+      // Visitors never sign in to Supabase: skip session bookkeeping
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+    });
   }
 
   getClient(): SupabaseClient {
@@ -72,13 +76,17 @@ export class SupabaseService {
     };
   }
 
-  watchTheses(): Observable<Thesis[]> {
+  /**
+   * Emits the thesis list once. With `live = true` (admins only) it also opens a
+   * realtime channel and re-emits on every change; visitors skip the websocket.
+   */
+  watchTheses(live = false): Observable<Thesis[]> {
     return new Observable<Thesis[]>((subscriber) => {
       let channel: RealtimeChannel | null = null;
       let cancelled = false;
 
       const emitAll = async () => {
-        const { data, error } = await this.client.from(TABLE).select('*');
+        const { data, error } = await this.client.from(TABLE).select(COLUMNS);
         if (cancelled) {
           return;
         }
@@ -90,7 +98,7 @@ export class SupabaseService {
       };
 
       emitAll().then(() => {
-        if (cancelled) {
+        if (cancelled || !live) {
           return;
         }
         channel = this.client
@@ -115,7 +123,7 @@ export class SupabaseService {
   }
 
   async getThesis(id: string): Promise<Thesis | null> {
-    const { data, error } = await this.client.from(TABLE).select('*').eq('id', id).maybeSingle();
+    const { data, error } = await this.client.from(TABLE).select(COLUMNS).eq('id', id).maybeSingle();
     if (error) {
       throw error;
     }
@@ -147,10 +155,11 @@ export class SupabaseService {
     }
   }
 
-  async uploadFile(file: File, parentDir: string): Promise<string> {
-    const path = `${parentDir}${file.name}`;
+  async uploadFile(file: Blob, parentDir: string, fileName: string): Promise<string> {
+    const path = `${parentDir}${fileName}`;
     const { error } = await this.client.storage.from(BUCKET).upload(path, file, {
-      upsert: true,
+      upsert: false,
+      cacheControl: '31536000', // names are unique, so files can be cached for a year
       contentType: file.type || undefined
     });
     if (error) {
@@ -165,6 +174,13 @@ export class SupabaseService {
     }
     const { data } = this.client.storage.from(BUCKET).getPublicUrl(path);
     return data.publicUrl;
+  }
+
+  async updateImageRef(id: string, imgRef: string): Promise<void> {
+    const { error } = await this.client.from(TABLE).update({ img_ref: imgRef }).eq('id', id);
+    if (error) {
+      throw error;
+    }
   }
 
   async downloadBlob(path: string): Promise<Blob> {

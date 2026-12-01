@@ -1,13 +1,13 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { UserSessionService } from '@services/user-session.service';
-import { SupabaseService } from '@services/supabase.service';
-import { Subject, takeUntil } from 'rxjs';
-
-import { faFilePdf, faTrashCan, faPenToSquare } from '@fortawesome/free-regular-svg-icons';
-import { faPlus } from '@fortawesome/free-solid-svg-icons'
+import { ActivatedRoute, Router } from '@angular/router';
 
 import { Thesis } from '@models/thesis';
-import { ActivatedRoute, Router } from '@angular/router';
+import { SupabaseService } from '@services/supabase.service';
+import { UserSessionService } from '@services/user-session.service';
+import { compressImage, storageName } from '../../utils/image-compress';
+
+const MAX_PDF_BYTES = 20 * 1024 * 1024;
+const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/jpg', 'image/webp'];
 
 @Component({
   selector: 'app-thesis-form',
@@ -15,14 +15,19 @@ import { ActivatedRoute, Router } from '@angular/router';
   styleUrls: ['./thesis-form.component.css']
 })
 export class ThesisFormComponent implements OnInit, OnDestroy {
-  // FontAwesome
-  faFilePdf = faFilePdf;
-  faPenToSquare = faPenToSquare;
-  faTrashCan = faTrashCan;
-  faPlus = faPlus;
+  readonly statuses = ['available', 'ongoing', 'done'];
 
-  destroyed$ = new Subject<boolean>();
-  isLogged = false
+  thesis = new Thesis();
+  loadingThesis = false;
+  saving = false;
+  savingStep = '';
+  errorMessage = '';
+
+  pdfFile: File | null = null;
+  pdfError = '';
+  imgFile: File | null = null;
+  validImgFile = true;
+  imgPreview = '';
 
   constructor(
     private userService: UserSessionService,
@@ -31,74 +36,101 @@ export class ThesisFormComponent implements OnInit, OnDestroy {
     private route: ActivatedRoute
   ) {}
 
-  ngOnInit(): void {
-    this.userService.loggedSubject.pipe(takeUntil(this.destroyed$)).subscribe(
-      isLogged => {
-        this.isLogged = isLogged
-      }
-    )
-
-    this.route
-      .queryParams
-      .pipe(takeUntil(this.destroyed$))
-      .subscribe((data) => {
-        if ('id' in data) {
-          this.thesis.id = data.id;
-          const docObj = JSON.parse(data.docObj);
-          this.thesis.title = docObj.title;
-          this.thesis.description = docObj.description;
-          this.thesis.imgRef = docObj.imgRef;
-          this.thesis.pdfRef = docObj.pdfRef;
-          this.thesis.master = docObj.master;
-          this.thesis.bachelor = docObj.bachelor;
-          this.thesis.status = docObj.status;
-          this.thesis.author = docObj.author;
-          this.thesis.date = docObj.date;
-          this.thesis.email = docObj.email;
-          this.manualValidForm = true;
-        } else {
-          this.thesis.author = this.user.name;
-          this.thesis.email = this.user.email;
+  async ngOnInit() {
+    this.thesis.status = 'available';
+    const id = this.route.snapshot.queryParamMap.get('id');
+    if (id) {
+      this.loadingThesis = true;
+      try {
+        const existing = await this.supabase.getThesis(id);
+        if (existing) {
+          this.thesis = existing;
+          this.thesis.status = existing.status || 'available';
         }
-      });
+      } catch (err) {
+        this.errorMessage = 'Unable to load this thesis.';
+        console.error(err);
+      } finally {
+        this.loadingThesis = false;
+      }
+    } else {
+      const user = this.userService.getCurrentUser();
+      this.thesis.author = user.name ?? '';
+      this.thesis.email = user.email ?? '';
+    }
   }
 
   ngOnDestroy() {
-    this.destroyed$.next(true);
-    this.destroyed$.complete();
+    if (this.imgPreview) {
+      URL.revokeObjectURL(this.imgPreview);
+    }
   }
 
-  // for template
-  // get info from auth
-  user = this.userService.getCurrentUser();
-  thesis = new Thesis();
+  canSubmit(formValid: boolean): boolean {
+    return formValid && (this.thesis.bachelor || this.thesis.master) && this.validImgFile && !this.pdfError &&
+      (!!this.pdfFile || !!this.thesis.pdfRef);
+  }
 
-  PDFBlob: File | '' = '';
-  imgBlob: File | '' = '';
-  // for validation
-  validPDFFile = false;
-  validImgFile = true;
-  manualValidForm = false;
+  onPDFChange(event: Event) {
+    const file = (event.target as HTMLInputElement).files?.[0] ?? null;
+    this.pdfFile = null;
+    this.pdfError = '';
+    if (!file) {
+      return;
+    }
+    if (file.type !== 'application/pdf') {
+      this.pdfError = 'The file must be a PDF.';
+    } else if (file.size > MAX_PDF_BYTES) {
+      this.pdfError = 'The PDF must be smaller than 20 MB.';
+    } else {
+      this.pdfFile = file;
+    }
+  }
 
-  padDate (n: number) {
-    return n < 10 ? '0' + n : n;
+  onImgChange(event: Event) {
+    const file = (event.target as HTMLInputElement).files?.[0] ?? null;
+    if (this.imgPreview) {
+      URL.revokeObjectURL(this.imgPreview);
+      this.imgPreview = '';
+    }
+    this.imgFile = null;
+    this.validImgFile = true;
+    if (!file) {
+      return;
+    }
+    if (!IMAGE_TYPES.includes(file.type)) {
+      this.validImgFile = false;
+      return;
+    }
+    this.imgFile = file;
+    this.imgPreview = URL.createObjectURL(file);
+  }
+
+  private today(): string {
+    const d = new Date();
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
   }
 
   async onSubmit() {
+    if (this.saving || !this.canSubmit(true)) {
+      return;
+    }
+    this.saving = true;
+    this.errorMessage = '';
     try {
-      if (this.imgBlob) {
-        this.thesis.imgRef = await this.supabase.uploadFile(this.imgBlob, 'img/');
+      if (this.imgFile) {
+        this.savingStep = 'Optimizing picture...';
+        const { blob, ext } = await compressImage(this.imgFile);
+        this.savingStep = 'Uploading picture...';
+        this.thesis.imgRef = await this.supabase.uploadFile(blob, 'img/', storageName(this.imgFile.name, ext));
       }
-      if (this.PDFBlob) {
-        this.thesis.pdfRef = await this.supabase.uploadFile(this.PDFBlob, 'pdf/');
+      if (this.pdfFile) {
+        this.savingStep = 'Uploading PDF...';
+        this.thesis.pdfRef = await this.supabase.uploadFile(this.pdfFile, 'pdf/', storageName(this.pdfFile.name, 'pdf'));
       }
-
-      var dateobj = new Date();
-      var dateString = this.padDate(dateobj.getDate()) + "/"
-                 + this.padDate(dateobj.getMonth() + 1) + "/"
-                 + dateobj.getFullYear();
-      this.thesis.date = dateString;
-
+      this.savingStep = 'Saving...';
+      this.thesis.date = this.today();
       if (!this.thesis.id) {
         await this.supabase.insertThesis(this.thesis);
       } else {
@@ -107,40 +139,9 @@ export class ThesisFormComponent implements OnInit, OnDestroy {
       this.router.navigate(['/thesis-proposals']);
     } catch (error) {
       console.error('Failed to save thesis proposal', error);
-    }
-  }
-
-  onPDFChange(event: any) {
-    if (event.target.files.length > 0) {
-      const selectedPDFFile: File = event.target.files[0];
-      if (selectedPDFFile) {
-        if (selectedPDFFile.type !== "application/pdf") {
-          this.validPDFFile = false;
-        } else {
-          this.validPDFFile = true;
-          this.PDFBlob = selectedPDFFile;
-        }
-      }
-    }
-  }
-
-  onImgChange(event: any) {
-    if (event.target.files.length > 0) {
-    console.log(event.target.files[0]);
-      const selectedImgFile: File = event.target.files[0];
-      if (selectedImgFile) {
-        if (selectedImgFile.type !== "image/png" &&
-            selectedImgFile.type !== "image/jpg" &&
-            selectedImgFile.type !== "image/jpeg") {
-          this.validImgFile = false;
-        } else {
-          this.validImgFile = true;
-          this.imgBlob = selectedImgFile;
-        }
-      } else {
-        this.validImgFile = true;
-        this.imgBlob = "";
-      }
+      this.errorMessage = 'Saving failed. Please try again.';
+    } finally {
+      this.saving = false;
     }
   }
 }

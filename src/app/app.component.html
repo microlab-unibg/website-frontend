@@ -1,13 +1,11 @@
-<body class="mat-typography d-flex flex-column h-100">
-    <!-- Navbar -->
-    <header>
-        <app-navbar></app-navbar>
-    </header>
-    <main class="flex-shrink-0">
-        <router-outlet></router-outlet>
-    </main>
-    <!-- Footer  -->
-    <footer class="footer mt-auto">
-        <app-footer></app-footer>
-    </footer>
-</body>
+<div class="app-shell d-flex flex-column">
+  <header>
+    <app-navbar></app-navbar>
+  </header>
+  <main class="flex-shrink-0">
+    <router-outlet></router-outlet>
+  </main>
+  <footer class="footer mt-auto">
+    <app-footer></app-footer>
+  </footer>
+</div>

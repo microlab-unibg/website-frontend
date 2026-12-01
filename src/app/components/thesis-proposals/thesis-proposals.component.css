@@ -1,169 +1,141 @@
-.card-title {
-  color: #133066;
-  font-size: 1.25rem;
-}
-
-.card-border-custom {
+.thesis-card {
   border-width: 2px;
-}
-
-.card-img-top {
   border-radius: 13px;
+  overflow: hidden;
 }
 
-.border-custom-cards {
-  border-radius: 13px;
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.35rem 0.5rem;
 }
 
-.border-master {
-  border-color: #613f8d !important;
+.badge {
+  font-weight: 500;
 }
 
-.border-bachelor {
-  border-color: #a5213f !important;
-}
-
-.border-bachelormaster {
-  background: 
-    linear-gradient(#FFF 0 0) padding-box,
-    linear-gradient(to right, #a5213f, #613f8d) border-box !important;
-  padding: 10px;
-  border-width: 2px;
-  border-style: solid;
-  border-radius: 13px;
-}
-
-.border-ongoing {
-  border-color: #cd8900 !important;
-}
-
-.border-done {
-  border-color: #695c5b !important;
-}
-
-.bg-master {
-  background-color: #613f8d !important;
-}
-
-.bg-bachelor {
-  background-color: #a5213f !important;
-}
-
-.bg-ongoing {
-  background-color: #cd8900 !important;
-}
-
-.bg-done {
-  background-color: #695c5b !important;
-}
-
-.icon-master {
-  /* 0.2s is the amount of time it take to change colors */
-  transition: 0.2s ease-in-out;
-  color: #613f8d;
-  fill: #613f8d;
-  cursor: pointer;
-}
-
-.icon-master:hover {
-  /* 0.2s is the amount of time it take to change colors */
-  transition: 0.2s ease-in-out;
-  color: #0096ff;
-  fill: #0096ff;
-}
-
-.icon-bachelor {
-  /* 0.2s is the amount of time it take to change colors */
-  transition: 0.2s ease-in-out;
-  color: #a5213f;
-  fill: #a5213f;
-  cursor: pointer;
-}
-
-.icon-bachelor:hover {
-  /* 0.2s is the amount of time it take to change colors */
-  transition: 0.2s ease-in-out;
-  color: #0096ff;
-  fill: #0096ff;
-}
-
-.icon-bachelormaster {
-  /* 0.2s is the amount of time it take to change colors */
-  transition: 0.2s ease-in-out;
-  color: #133066;
-  fill: #133066;
-}
-
-.icon-bachelormaster:hover {
-  /* 0.2s is the amount of time it take to change colors */
-  transition: 0.2s ease-in-out;
-  color: #0096ff;
-  fill: #0096ff;
-}
-
-.icon-ongoing {
-  /* 0.2s is the amount of time it take to change colors */
-  transition: 0.2s ease-in-out;
-  color: #cd8900;
-  fill: #cd8900;
-  cursor: pointer;
-}
-
-.icon-ongoing:hover {
-  /* 0.2s is the amount of time it take to change colors */
-  transition: 0.2s ease-in-out;
-  color: #0096ff;
-  fill: #0096ff;
-}
-
-.icon-done {
-  /* 0.2s is the amount of time it take to change colors */
-  transition: 0.2s ease-in-out;
-  color: #695c5b;
-  fill: #695c5b;
-  cursor: pointer;
-}
-
-.icon-done:hover {
-  /* 0.2s is the amount of time it take to change colors */
-  transition: 0.2s ease-in-out;
-  color: #0096ff;
-  fill: #0096ff;
-}
-
-.icon-trash:hover {
-  /* 0.2s is the amount of time it take to change colors */
-  transition: 0.2s ease-in-out;
-  color: red;
-  fill: red;
-}
-
-.font-master {
-  color: #613f8d;
-}
-
-.font-bachelor {
-  color: #a5213f;
-}
-
-.font-ongoing {
-  color: #cd8900;
-}
-
-.font-done {
-  color: #695c5b;
+.thesis-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 10px;
 }
 
 .img-done {
   filter: grayscale(85%);
 }
 
-.card-collapse {
-  height: 4rem;
+.card-title {
+  color: #133066;
+  font-size: 1.2rem;
+  line-height: 1.3;
+}
+
+.description {
+  white-space: pre-line;
+}
+
+.description.clamped {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
   overflow: hidden;
 }
 
-.show {
-  overflow: visible;
-  height: auto;
+.show-more {
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-decoration: none;
+  color: #133066;
+}
+
+.last-update {
+  font-size: 8pt;
+  opacity: 0.85;
+}
+
+.min-w-0 {
+  min-width: 0;
+}
+
+.icon-btn {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+}
+
+.actions a,
+.actions .icon-btn,
+.author-link {
+  color: inherit;
+  transition: color 0.2s ease-in-out;
+}
+
+.actions a:hover,
+.actions .icon-btn:hover,
+.author-link:hover {
+  color: #0096ff;
+}
+
+.actions .icon-trash:hover {
+  color: red;
+}
+
+.add-card {
+  min-height: 200px;
+  border-width: 2px;
+  border-radius: 13px;
+}
+
+/* Colours by thesis type / status */
+.border-master { border-color: #613f8d; }
+.border-bachelor { border-color: #a5213f; }
+.border-ongoing { border-color: #cd8900; }
+.border-done { border-color: #695c5b; }
+.border-bachelormaster {
+  border-color: transparent;
+  background:
+    linear-gradient(#fff 0 0) padding-box,
+    linear-gradient(to right, #a5213f, #613f8d) border-box;
+}
+
+.bg-master { background-color: #613f8d; }
+.bg-bachelor { background-color: #a5213f; }
+.bg-ongoing { background-color: #cd8900; }
+.bg-done { background-color: #695c5b; }
+
+.tone-master { color: #613f8d; }
+.tone-bachelor { color: #a5213f; }
+.tone-both { color: #133066; }
+.tone-ongoing { color: #cd8900; }
+.tone-done { color: #695c5b; }
+
+/* Loading skeleton */
+.skeleton-card {
+  border: 2px solid #e3e7ee;
+}
+
+.skeleton {
+  background: linear-gradient(90deg, #eef1f6 25%, #f7f9fc 50%, #eef1f6 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s infinite linear;
+  border-radius: 8px;
+}
+
+.skeleton.thesis-img {
+  margin: 2.2rem 0.5rem 0;
+  width: auto;
+}
+
+.skeleton-line {
+  height: 0.9rem;
+}
+
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
 }

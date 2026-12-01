@@ -1,120 +1,41 @@
-<nav
-  NgbDropdown
-  class="navbar navbar-expand-lg navbar-dark fixed-top navbar-custom px-3">
-  <div class="me-auto">
-    <a class="navbar-brand" routerLink="/home">
-      <img
-        src="assets/logos/Loghi_Proposte/ulab_logo_Pr_3.1_neg.png"
-        class="me-2 my-2 logo"
-        alt="Microlab logo"
-        loading="lazy" />
-    </a>
-  </div>
-  <button
-    NgbDropdownToggle
-    class="navbar-toggler"
-    type="button"
-    data-toggle="collapse"
-    data-target="#navbarSupportedContent"
-    aria-controls="navbarSupportedContent"
-    aria-expanded="false"
-    aria-label="Toggle navigation"
-    [attr.aria-expanded]="!collapsed"
-    (click)="collapsed = !collapsed">
+<nav class="navbar navbar-expand-lg navbar-dark fixed-top navbar-custom px-3" aria-label="Main navigation">
+  <a class="navbar-brand me-auto py-0" routerLink="/home" (click)="close()">
+    <img src="assets/web/logos/ulab-logo-neg.webp" class="logo my-2" width="97" height="35" alt="Microlab logo" />
+  </a>
+  <button class="navbar-toggler" type="button" aria-controls="mainNavbar" aria-label="Toggle navigation"
+    [attr.aria-expanded]="!collapsed" (click)="collapsed = !collapsed">
     <span class="navbar-toggler-icon"></span>
   </button>
-  <div
-    class="navbar-collapse"
-    id="navbarSupportedContent"
-    [class.collapse]="collapsed">
+  <div class="navbar-collapse" id="mainNavbar" [class.collapse]="collapsed">
     <ul class="navbar-nav mx-auto">
-      <li NgbDropdownItem class="nav-item active">
-        <a class="nav-link mx-2" routerLink="/research-interest"
-          >Research interest</a
-        >
+      <li class="nav-item">
+        <a class="nav-link mx-2" routerLink="/research-interest" routerLinkActive="active" (click)="close()">Research interest</a>
       </li>
-      <li class="nav-item mx-2" ngbDropdown>
-        <a
-          class="nav-link"
-          tabindex="0"
-          ngbDropdownToggle
-          id="navbarDropdown1"
-          role="button">
-          Projects
-        </a>
-        <div
-          ngbDropdownMenu
-          aria-labelledby="navbarDropdown1"
-          class="dropdown-menu">
-          <a
-            ngbDropdownItem
-            href="https://cms.cern/"
-            >CMS</a
-          >
-          <a
-            ngbDropdownItem
-            href="https://gaps1.astro.ucla.edu/gaps/"
-            >GAPS</a
-          >
-          <a
-            ngbDropdownItem
-            href="https://www.belle2.org/"
-            >BELLE2</a
-          >
-          <a
-            ngbDropdownItem
-            href="https://www.centronazionalemost.it/"
-            >MOST</a
-          >
+      <li class="nav-item dropdown mx-2" (focusout)="onDropdownBlur($event)">
+        <button type="button" class="nav-link dropdown-toggle btn btn-link" id="projectsDropdown"
+          [attr.aria-expanded]="projectsOpen" aria-haspopup="true" (click)="projectsOpen = !projectsOpen"
+          (keydown.escape)="projectsOpen = false">Projects</button>
+        <div class="dropdown-menu" [class.show]="projectsOpen" aria-labelledby="projectsDropdown" (click)="projectsOpen = false">
+          <a class="dropdown-item" href="https://cms.cern/" target="_blank" rel="noopener">CMS</a>
+          <a class="dropdown-item" href="https://gaps1.astro.ucla.edu/gaps/" target="_blank" rel="noopener">GAPS</a>
+          <a class="dropdown-item" href="https://www.belle2.org/" target="_blank" rel="noopener">BELLE2</a>
+          <a class="dropdown-item" href="https://www.centronazionalemost.it/" target="_blank" rel="noopener">MOST</a>
         </div>
       </li>
-      <li NgbDropdownItem class="nav-item">
-        <a class="nav-link mx-2" routerLink="/thesis-proposals"
-          >Thesis proposals</a>
+      <li class="nav-item">
+        <a class="nav-link mx-2" routerLink="/thesis-proposals" routerLinkActive="active" (click)="close()">Thesis proposals</a>
       </li>
-      <li NgbDropdownItem class="nav-item">
-        <a class="nav-link mx-2" routerLink="/resources"
-          >Resources</a>
+      <li class="nav-item">
+        <a class="nav-link mx-2" routerLink="/resources" routerLinkActive="active" (click)="close()">Resources</a>
       </li>
-      <!--<li NgbDropdownItem class="nav-item">
-        <a class="nav-link nav-link-important mx-2" routerLink="/gaps-on-ice"
-          >GAPS (is up!)</a>
-      </li>-->
-      <!--<li NgbDropdownItem class="nav-item">
-        <a class="nav-link nav-link-important mx-2" routerLink="/giro-e"
-          >Giro-E 2025</a>
-      </li>-->
     </ul>
-    <ul class="navbar-nav">
-      <ng-container *ngIf="isLogged && currentUser; else noAvatar">
-        <ng-container *ngIf="!showUserMenu; else showMenu">
-          <div style="width: 91px" class="ms-2"></div>
-          <div class="ms-auto me-2">
-            <img
-              [src]="currentUser.photoUrl"
-              alt="Avatar"
-              class="avatar"
-              (click)="showUserMenu = !showUserMenu"
-            />
-          </div>
-        </ng-container>
-        <ng-template #showMenu>
-          <div style="width: 11px" class="ms-2"></div>
-          <div class="ms-auto me-2">
-            <button id="btn-logout" type="button" class="btn btn-primary">
-              <span (click)="logout()" class="mx-2">Logout</span>
-              <img
-                [src]="currentUser.photoUrl"
-                alt="Avatar"
-                class="avatar"
-                (click)="showUserMenu = !showUserMenu" />
-            </button>
-          </div>
-        </ng-template>
+    <div class="navbar-nav user-slot justify-content-lg-end">
+      <ng-container *ngIf="isLogged && currentUser?.photoUrl">
+        <button *ngIf="showUserMenu" type="button" class="btn btn-primary btn-sm btn-logout me-2" (click)="logout()">Logout</button>
+        <img [src]="currentUser!.photoUrl" alt="Account menu" class="avatar" width="40" height="40"
+          referrerpolicy="no-referrer" role="button" tabindex="0"
+          (click)="showUserMenu = !showUserMenu" (keydown.enter)="showUserMenu = !showUserMenu" />
       </ng-container>
-      <ng-template #noAvatar>
-        <div style="width: 111px" class="ms-2"></div>
-      </ng-template>
-    </ul>
+    </div>
   </div>
 </nav>

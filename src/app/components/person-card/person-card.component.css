@@ -1,32 +1,43 @@
+.person-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  min-height: 170px;
+  padding: 0 3.5rem;
+  text-decoration: none;
+  color: inherit;
+}
+
 .person-image {
-    max-height: 300px;
-    max-width: 150px;
+  flex: 0 0 auto;
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  object-fit: cover;
 }
 
-.person-image-sm {
-    min-width: 100px;
-    max-height: 200px;
-    max-width: 100px;
+.person-name {
+  color: #133066;
+  font-weight: 400;
 }
 
-.image-cropper {
-    padding: 0px;
-    border-radius: 50%;
-    max-height: 150px;
-    max-width: 150px;
-    position: relative;
-    overflow: hidden;
+a.person-card:hover .person-name {
+  color: #0096ff;
 }
 
-.image-cropper-sm {
-    padding: 0px;
-    border-radius: 50%;
-    max-height: 100px;
-    max-width: 100px;
-    position: relative;
-    overflow: hidden;
-}
+@media (max-width: 575.98px) {
+  .person-card {
+    gap: 1rem;
+    padding: 0 2.5rem;
+  }
 
-.clickable:hover {
-    cursor: pointer;
+  .person-image {
+    width: 100px;
+    height: 100px;
+  }
+
+  .person-name {
+    font-size: 1.15rem !important;
+  }
 }

@@ -1,5 +1,11 @@
-/* You can add global styles to this file, and also import other style files */
-@import '~bootstrap/dist/css/bootstrap.css';
+/* Global styles. Bootstrap and the self-hosted Roboto font are listed once in angular.json */
+
+:root {
+    --ulab-navy: #133066;
+    --ulab-blue: #0096ff;
+    --navbar-h: 56px;
+    --bs-body-font-family: Roboto, system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+}
 
 html,
 body {
@@ -7,17 +13,46 @@ body {
 }
 
 body {
-    padding-top: 0px;
     margin: 0;
-    font-family: Roboto, "Helvetica Neue", sans-serif;
+    font-family: var(--bs-body-font-family);
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
 }
 
-h1 {
+/* Keep content and anchor targets clear of the fixed navbar */
+.app-shell {
+    min-height: 100%;
+    padding-top: var(--navbar-h);
+}
+
+html {
+    scroll-padding-top: calc(var(--navbar-h) + 16px);
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+}
+
+/* Reserve space for images before they load to avoid layout shift */
+.img-placeholder {
+    background-color: #eef1f6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+h1,
+h2.border-custom {
     color: #133066;
-}
-
-object {
-    pointer-events: none;
 }
 
 .btn-custom {
@@ -77,18 +112,6 @@ object {
     fill: #0096ff;
 }
 
-.carousel-item-crop {
-    max-height: 200px;
-    min-height: 200px;
-    object-fit: cover;
-}
-
-.carousel-item-crop-home {
-    max-height: 300px;
-    min-height: 300px;
-    object-fit: cover;
-}
-
 a {
     color: #133066;
     text-decoration: none;
@@ -102,21 +125,8 @@ a:hover {
 }
 
 .carousel-control-prev-icon,
-.carousel-control-next-icon,
-.carousel-indicators {
-    filter: invert(80%) sepia(16%) saturate(6123%) hue-rotate(198deg) brightness(105%) contrast(95%);
-}
-
-.carousel-indicators {
-    margin-bottom: -30px;
-}
-
-.carousel-control-prev-icon {
-    margin-left: 10%;
-}
-
 .carousel-control-next-icon {
-    margin-right: 10%;
+    filter: invert(80%) sepia(16%) saturate(6123%) hue-rotate(198deg) brightness(105%) contrast(95%);
 }
 
 .tooltip-delete .tooltip-inner {

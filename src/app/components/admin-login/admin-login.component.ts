@@ -1,42 +1,33 @@
-import { SocialAuthService, SocialUser } from '@abacritt/angularx-social-login';
-import { Component } from '@angular/core';
-import { UserSessionService } from '@services/user-session.service';
-import { Subject } from 'rxjs';
+import { SocialAuthService } from '@abacritt/angularx-social-login';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { AdminUser, UserSessionService } from '@services/user-session.service';
+import { Subject, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'app-admin-login',
   templateUrl: './admin-login.component.html',
   styleUrls: ['./admin-login.component.css']
 })
-export class AdminLoginComponent {
-  user: SocialUser = new SocialUser;
-  isLogged?= false;
+export class AdminLoginComponent implements OnInit, OnDestroy {
+  user: AdminUser = {};
+  isLogged = false;
 
-  destroyed$ = new Subject<boolean>();
-  constructor(private authService: SocialAuthService, private userService: UserSessionService) { }
+  private destroyed$ = new Subject<void>();
+
+  constructor(private authService: SocialAuthService, private userService: UserSessionService) {}
 
   ngOnInit() {
-
-    /* This code is subscribing to the `logged$` observable of the `UserSessionService` and using the
-    `takeUntil` operator to unsubscribe when the `destroyed$` subject emits a value. */
-    this.userService.loggedSubject.subscribe(
-      isLogged => {
-        this.isLogged = isLogged
-
-        if (this.isLogged) {
-          this.user = this.userService.getCurrentUser()
-        }
+    this.userService.loggedSubject.pipe(takeUntil(this.destroyed$)).subscribe(isLogged => {
+      this.isLogged = isLogged;
+      if (isLogged) {
+        this.user = this.userService.getCurrentUser();
       }
-    )
-
-    this.authService.authState.subscribe((user) => {
-      //TODO: manage unauthorized users show proper message
-      this.userService.saveUserData(user);
     });
+    this.authService.authState.pipe(takeUntil(this.destroyed$)).subscribe(user => this.userService.saveUserData(user));
   }
 
   ngOnDestroy() {
-    this.destroyed$.next(true);
-    this.destroyed$.unsubscribe();
+    this.destroyed$.next();
+    this.destroyed$.complete();
   }
 }

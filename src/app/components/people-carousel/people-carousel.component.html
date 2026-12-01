@@ -1,6 +1,18 @@
-<ngb-carousel *ngIf="people" #carousel [interval]="3000" [pauseOnHover]="pauseOnHover" [pauseOnFocus]="pauseOnFocus"
-    (slide)="onSlide($event)">
-    <ng-template class="ng_template" ngbSlide *ngFor="let person of people; index as i">
-        <app-person-card [personInfo]="person"></app-person-card>
-    </ng-template>
-</ngb-carousel>
+<section class="people-carousel" aria-roledescription="carousel" aria-label="People"
+  (mouseenter)="pause(true)" (mouseleave)="pause(false)" (focusin)="pause(true)" (focusout)="pause(false)"
+  (touchstart)="touchStart($event)" (touchend)="touchEnd($event)"
+  (keydown.arrowLeft)="user(index - 1)" (keydown.arrowRight)="user(index + 1)">
+  <div class="slide" aria-live="polite">
+    <app-person-card [personInfo]="people[index]"></app-person-card>
+  </div>
+  <button type="button" class="nav-btn prev" aria-label="Previous person" (click)="user(index - 1)">
+    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+  </button>
+  <button type="button" class="nav-btn next" aria-label="Next person" (click)="user(index + 1)">
+    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+  </button>
+  <div class="dots">
+    <button *ngFor="let p of people; let i = index" type="button" class="dot" [class.active]="i === index"
+      [attr.aria-label]="p.fullname" [attr.aria-current]="i === index" (click)="user(i)"></button>
+  </div>
+</section>

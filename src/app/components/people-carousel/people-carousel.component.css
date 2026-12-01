@@ -1,17 +1,72 @@
-.picsum-img-wrapper {
-    border-radius: 50%;
+.people-carousel {
+  position: relative;
+  display: block;
+  padding-bottom: 2.25rem;
+  touch-action: pan-y;
 }
 
-.people_image {
-    border-radius: 50%;
+.slide {
+  animation: fade 0.35s ease;
 }
 
-.picsum-img-wrapper {
-    margin-bottom: 50px;
+@keyframes fade {
+  from { opacity: 0.2; }
+  to { opacity: 1; }
 }
 
-.ng_template {
-    width: 200px;
-    height: 200px;
+.nav-btn {
+  position: absolute;
+  top: 0;
+  bottom: 2.25rem;
+  width: 3rem;
+  border: 0;
+  background: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.6;
+  transition: opacity 0.15s ease;
 }
 
+.nav-btn:hover,
+.nav-btn:focus-visible {
+  opacity: 1;
+}
+
+.prev { left: 0; }
+.next { right: 0; }
+
+.nav-btn span {
+  width: 1.75rem;
+  height: 1.75rem;
+  margin: 0;
+}
+
+.dots {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dot {
+  width: 22px;
+  height: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background-color: #0096ff;
+  opacity: 0.3;
+  /* bigger touch target without changing the look */
+  background-clip: content-box;
+  box-sizing: content-box;
+  padding-block: 8px;
+}
+
+.dot.active {
+  opacity: 1;
+}

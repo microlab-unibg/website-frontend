@@ -2,8 +2,7 @@
   "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
   "version": 1,
   "cli": {
-    "packageManager": "npm",
-    "analytics": "c5f38c94-46c9-45fc-be25-f38c69bfb6d0"
+    "packageManager": "npm"
   },
   "newProjectRoot": "projects",
   "projects": {
@@ -21,23 +20,38 @@
             "index": "src/index.html",
             "main": "src/main.ts",
             "polyfills": [
-              "zone.js"
+              "zone.js",
+              "@angular/localize/init"
             ],
             "tsConfig": "tsconfig.app.json",
             "assets": [
-              "src/favicon.ico",
-              "src/assets",
-              "src/manifest.webmanifest"
+              {
+                "glob": "favicon.ico",
+                "input": "src",
+                "output": "/"
+              },
+              "src/manifest.webmanifest",
+              {
+                "glob": "**/*",
+                "input": "src/assets/web",
+                "output": "assets/web",
+                "ignore": [
+                  "wip/**"
+                ]
+              },
+              {
+                "glob": "**/*",
+                "input": "src/assets/pwa_icons",
+                "output": "assets/pwa_icons"
+              }
             ],
             "styles": [
               "node_modules/bootstrap/dist/css/bootstrap.min.css",
-              "node_modules/bootstrap-icons/font/bootstrap-icons.css",
-              "@angular/material/prebuilt-themes/deeppurple-amber.css",
+              "node_modules/@fontsource/roboto/latin-300.css",
+              "node_modules/@fontsource/roboto/latin-400.css",
+              "node_modules/@fontsource/roboto/latin-500.css",
+              "node_modules/@fontsource/roboto/latin-700.css",
               "src/styles.css"
-            ],
-            "scripts": [
-              "/node_modules/@popperjs/core/dist/umd/popper.min.js",
-              "/node_modules/bootstrap/dist/js/bootstrap.min.js"
             ],
             "baseHref": "",
             "serviceWorker": false,
@@ -45,7 +59,14 @@
           },
           "configurations": {
             "production": {
-              "optimization": true,
+              "optimization": {
+                "scripts": true,
+                "styles": {
+                  "minify": true,
+                  "inlineCritical": true
+                },
+                "fonts": true
+              },
               "sourceMap": false,
               "namedChunks": false,
               "extractLicenses": true,
@@ -54,13 +75,13 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "2mb",
-                  "maximumError": "4mb"
+                  "maximumWarning": "700kb",
+                  "maximumError": "1mb"
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "2kb",
-                  "maximumError": "4kb"
+                  "maximumWarning": "4kb",
+                  "maximumError": "8kb"
                 }
               ],
               "fileReplacements": [
@@ -80,7 +101,7 @@
               "namedChunks": true
             }
           },
-          "defaultConfiguration": ""
+          "defaultConfiguration": "production"
         },
         "serve": {
           "builder": "@angular-devkit/build-angular:dev-server",
@@ -89,9 +110,11 @@
           },
           "configurations": {
             "production": {
-              "browserTarget": "ulab-webpage-bootstrap:build:development"
+              "browserTarget": "ulab-webpage-bootstrap:build:production"
             }
-          }        },
+          },
+          "defaultConfiguration": "development"
+        },
         "extract-i18n": {
           "builder": "@angular-devkit/build-angular:extract-i18n",
           "options": {
@@ -107,19 +130,33 @@
             ],
             "tsConfig": "tsconfig.spec.json",
             "assets": [
-              "src/favicon.ico",
-              "src/assets",
-              "src/manifest.webmanifest"
+              {
+                "glob": "favicon.ico",
+                "input": "src",
+                "output": "/"
+              },
+              "src/manifest.webmanifest",
+              {
+                "glob": "**/*",
+                "input": "src/assets/web",
+                "output": "assets/web",
+                "ignore": [
+                  "wip/**"
+                ]
+              },
+              {
+                "glob": "**/*",
+                "input": "src/assets/pwa_icons",
+                "output": "assets/pwa_icons"
+              }
             ],
             "styles": [
               "node_modules/bootstrap/dist/css/bootstrap.min.css",
-              "node_modules/bootstrap-icons/font/bootstrap-icons.css",
-              "@angular/material/prebuilt-themes/deeppurple-amber.css",
+              "node_modules/@fontsource/roboto/latin-300.css",
+              "node_modules/@fontsource/roboto/latin-400.css",
+              "node_modules/@fontsource/roboto/latin-500.css",
+              "node_modules/@fontsource/roboto/latin-700.css",
               "src/styles.css"
-            ],
-            "scripts": [
-              "/node_modules/@popperjs/core/dist/umd/popper.min.js",
-              "/node_modules/bootstrap/dist/js/bootstrap.min.js"
             ]
           }
         }

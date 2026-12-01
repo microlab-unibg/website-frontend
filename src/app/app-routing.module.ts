@@ -1,42 +1,57 @@
-import { NgModule } from '@angular/core';
-import { RouterModule, Routes } from '@angular/router';
+import { Injectable, NgModule } from '@angular/core';
+import { PreloadingStrategy, Route, RouterModule, Routes } from '@angular/router';
+import { Observable, of, timer, switchMap } from 'rxjs';
 import { HomeComponent } from '@components/home/home.component';
-import { ResearchInterestComponent } from '@components/research-interest/research-interest.component';
 import { WorkInProgressComponent } from '@components/work-in-progress/work-in-progress.component';
-import { ThesisProposalsComponent } from '@components/thesis-proposals/thesis-proposals.component';
-import { AdminLoginComponent } from '@components/admin-login/admin-login.component';
-import { AuthGuard } from './guard/auth.guard';
 import { UnauthorizedComponent } from '@components/unauthorized/unauthorized.component';
-import { ThesisFormComponent } from '@components/thesis-form/thesis-form.component';
-import { ResourcesComponent } from '@components/resources/resources.component';
-//import { GapsOnIceComponent } from '@components/gaps-on-ice/gaps-on-ice.component';
-//import { GiroEComponent } from '@components/giro-e/giro-e.component';
+
+/** Preloads lazy pages shortly after start-up (instant navigation), except routes marked preload: false. */
+@Injectable({ providedIn: 'root' })
+export class IdlePreloading implements PreloadingStrategy {
+  preload(route: Route, load: () => Observable<unknown>): Observable<unknown> {
+    return route.data?.['preload'] === false ? of(null) : timer(1500).pipe(switchMap(load));
+  }
+}
 
 const routes: Routes = [
-  { path: 'home', component: HomeComponent },
-  { path: 'research-interest', component: ResearchInterestComponent },
-  { path: 'thesis-proposals', children: [
-      { path: '', component: ThesisProposalsComponent },
-      { path: 'thesis-form', component: ThesisFormComponent, canActivate: [AuthGuard] }
-    ]
+  { path: 'home', component: HomeComponent, title: 'Microlab - Università degli Studi di Bergamo' },
+  {
+    path: 'research-interest',
+    loadChildren: () => import('./pages/research-interest.module').then(m => m.ResearchInterestModule),
+    title: 'Research interest - Microlab UniBG'
   },
-  { path: 'resources', component: ResourcesComponent },
-  //{ path: 'gaps-on-ice', component: GapsOnIceComponent },
-  //{ path: 'giro-e', component: GiroEComponent },
+  {
+    path: 'thesis-proposals',
+    loadChildren: () => import('./pages/thesis.module').then(m => m.ThesisModule),
+    title: 'Thesis proposals - Microlab UniBG'
+  },
+  {
+    path: 'resources',
+    loadChildren: () => import('./pages/resources.module').then(m => m.ResourcesModule),
+    title: 'Resources - Microlab UniBG'
+  },
+  {
+    path: 'admin',
+    loadChildren: () => import('./pages/admin.module').then(m => m.AdminModule),
+    data: { preload: false },
+    title: 'Admin - Microlab UniBG'
+  },
   { path: 'work-in-progress', component: WorkInProgressComponent },
-  { path: 'admin', component: AdminLoginComponent },
   { path: 'unauthorized', component: UnauthorizedComponent },
   { path: '', redirectTo: '/home', pathMatch: 'full' },
-  { path: '**', redirectTo: '/home', pathMatch: 'full' }
+  { path: '**', redirectTo: '/home' }
 ];
 
 @NgModule({
-  imports: [RouterModule.forRoot(routes, {
-    useHash: true, //useHash is mandatory for GitHub pages publishing, otherwise on refresh the user is redirected to 404 page
-    scrollPositionRestoration: 'enabled',
-    anchorScrolling: 'enabled',
-    scrollOffset: [0, 25], // cool option, or ideal option when you have a fixed header on top.
-  })],
+  imports: [
+    RouterModule.forRoot(routes, {
+      useHash: true, // required by GitHub Pages: no server-side rewrites
+      preloadingStrategy: IdlePreloading,
+      scrollPositionRestoration: 'enabled',
+      anchorScrolling: 'enabled',
+      scrollOffset: [0, 72] // fixed navbar height + margin
+    })
+  ],
   exports: [RouterModule]
 })
-export class AppRoutingModule { }
+export class AppRoutingModule {}
