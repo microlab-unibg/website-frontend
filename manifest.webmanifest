@@ -1,8 +1,8 @@
 {
   "name": "Microlab Unibg",
   "short_name": "Microlab",
-  "description": "This is the UniBg Microlab web app",
-  "theme_color": "#93A4BE",
+  "description": "Microelectronics Laboratory - Università degli Studi di Bergamo",
+  "theme_color": "#133066",
   "background_color": "#fafafa",
   "display": "standalone",
   "scope": "./",
@@ -330,27 +330,27 @@
       "sizes": "256x256"
     },
     {
-      "src": "assets/pwa_icons/androidandroid-launchericon-512-512.png",
+      "src": "assets/pwa_icons/android/android-launchericon-512-512.png",
       "sizes": "512x512"
     },
     {
-      "src": "assets/pwa_icons/androidandroid-launchericon-192-192.png",
+      "src": "assets/pwa_icons/android/android-launchericon-192-192.png",
       "sizes": "192x192"
     },
     {
-      "src": "assets/pwa_icons/androidandroid-launchericon-144-144.png",
+      "src": "assets/pwa_icons/android/android-launchericon-144-144.png",
       "sizes": "144x144"
     },
     {
-      "src": "assets/pwa_icons/androidandroid-launchericon-96-96.png",
+      "src": "assets/pwa_icons/android/android-launchericon-96-96.png",
       "sizes": "96x96"
     },
     {
-      "src": "assets/pwa_icons/androidandroid-launchericon-72-72.png",
+      "src": "assets/pwa_icons/android/android-launchericon-72-72.png",
       "sizes": "72x72"
     },
     {
-      "src": "assets/pwa_icons/androidandroid-launchericon-48-48.png",
+      "src": "assets/pwa_icons/android/android-launchericon-48-48.png",
       "sizes": "48x48"
     },
     {
