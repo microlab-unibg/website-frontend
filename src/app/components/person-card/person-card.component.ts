@@ -9,4 +9,10 @@ import { Person } from '@components/people-carousel/people-carousel.component';
 })
 export class PersonCardComponent {
   @Input() personInfo!: Person;
+
+  open() {
+    if (this.personInfo.page_link) {
+      window.open(this.personInfo.page_link, '_blank', 'noopener');
+    }
+  }
 }

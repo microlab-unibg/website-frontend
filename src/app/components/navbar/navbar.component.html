@@ -1,21 +1,25 @@
-<nav class="navbar navbar-expand-lg navbar-dark fixed-top navbar-custom px-3" aria-label="Main navigation">
-  <a class="navbar-brand me-auto py-0" routerLink="/home" (click)="close()">
-    <img src="assets/web/logos/ulab-logo-neg.webp" class="logo my-2" width="97" height="35" alt="Microlab logo" />
-  </a>
-  <button class="navbar-toggler" type="button" aria-controls="mainNavbar" aria-label="Toggle navigation"
+<nav class="navbar navbar-expand-lg navbar-dark fixed-top navbar-custom px-3">
+  <div class="me-auto">
+    <a class="navbar-brand" routerLink="/home">
+      <img src="assets/web/logos/ulab-logo-neg.webp" class="me-2 my-2 logo" width="97" height="35" alt="Microlab logo" />
+    </a>
+  </div>
+  <button class="navbar-toggler" type="button" aria-controls="navbarSupportedContent" aria-label="Toggle navigation"
     [attr.aria-expanded]="!collapsed" (click)="collapsed = !collapsed">
     <span class="navbar-toggler-icon"></span>
   </button>
-  <div class="navbar-collapse" id="mainNavbar" [class.collapse]="collapsed">
+  <div class="navbar-collapse" id="navbarSupportedContent" [class.collapse]="collapsed">
     <ul class="navbar-nav mx-auto">
-      <li class="nav-item">
-        <a class="nav-link mx-2" routerLink="/research-interest" (click)="close()">Research interest</a>
+      <li class="nav-item active">
+        <a class="nav-link mx-2" routerLink="/research-interest">Research interest</a>
       </li>
-      <li class="nav-item dropdown mx-2">
-        <button type="button" class="nav-link dropdown-toggle btn btn-link" id="projectsDropdown"
-          [attr.aria-expanded]="projectsOpen" aria-haspopup="true" (click)="projectsOpen = !projectsOpen"
-          (keydown.escape)="projectsOpen = false">Projects</button>
-        <div class="dropdown-menu" [class.show]="projectsOpen" aria-labelledby="projectsDropdown" (keydown.escape)="projectsOpen = false">
+      <li class="nav-item mx-2 dropdown">
+        <a class="nav-link dropdown-toggle" tabindex="0" id="navbarDropdown1" role="button" aria-haspopup="true"
+          [attr.aria-expanded]="projectsOpen" (click)="projectsOpen = !projectsOpen"
+          (keydown.enter)="projectsOpen = !projectsOpen" (keydown.escape)="projectsOpen = false">
+          Projects
+        </a>
+        <div aria-labelledby="navbarDropdown1" class="dropdown-menu" [class.show]="projectsOpen" (keydown.escape)="projectsOpen = false">
           <a class="dropdown-item" href="https://cms.cern/" target="_blank" rel="noopener" (click)="closeAfterClick()">CMS</a>
           <a class="dropdown-item" href="https://gaps1.astro.ucla.edu/gaps/" target="_blank" rel="noopener" (click)="closeAfterClick()">GAPS</a>
           <a class="dropdown-item" href="https://www.belle2.org/" target="_blank" rel="noopener" (click)="closeAfterClick()">BELLE2</a>
@@ -23,19 +27,35 @@
         </div>
       </li>
       <li class="nav-item">
-        <a class="nav-link mx-2" routerLink="/thesis-proposals" (click)="close()">Thesis proposals</a>
+        <a class="nav-link mx-2" routerLink="/thesis-proposals">Thesis proposals</a>
       </li>
       <li class="nav-item">
-        <a class="nav-link mx-2" routerLink="/resources" (click)="close()">Resources</a>
+        <a class="nav-link mx-2" routerLink="/resources">Resources</a>
       </li>
     </ul>
-    <div class="navbar-nav user-slot justify-content-lg-end">
-      <ng-container *ngIf="isLogged && currentUser?.photoUrl">
-        <button *ngIf="showUserMenu" type="button" class="btn btn-primary btn-sm btn-logout me-2" (click)="logout()">Logout</button>
-        <img [src]="currentUser!.photoUrl" alt="Account menu" class="avatar" width="40" height="40"
-          referrerpolicy="no-referrer" role="button" tabindex="0"
-          (click)="showUserMenu = !showUserMenu" (keydown.enter)="showUserMenu = !showUserMenu" />
+    <ul class="navbar-nav">
+      <ng-container *ngIf="isLogged && currentUser; else noAvatar">
+        <ng-container *ngIf="!showUserMenu; else showMenu">
+          <div style="width: 91px" class="ms-2"></div>
+          <div class="ms-auto me-2">
+            <img [src]="currentUser.photoUrl" alt="Avatar" class="avatar" referrerpolicy="no-referrer"
+              (click)="showUserMenu = !showUserMenu" />
+          </div>
+        </ng-container>
+        <ng-template #showMenu>
+          <div style="width: 11px" class="ms-2"></div>
+          <div class="ms-auto me-2">
+            <button id="btn-logout" type="button" class="btn btn-primary">
+              <span (click)="logout()" class="mx-2">Logout</span>
+              <img [src]="currentUser.photoUrl" alt="Avatar" class="avatar" referrerpolicy="no-referrer"
+                (click)="showUserMenu = !showUserMenu" />
+            </button>
+          </div>
+        </ng-template>
       </ng-container>
-    </div>
+      <ng-template #noAvatar>
+        <div style="width: 111px" class="ms-2"></div>
+      </ng-template>
+    </ul>
   </div>
 </nav>

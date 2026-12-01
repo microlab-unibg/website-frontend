@@ -1,45 +1,32 @@
-.person-card {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 1.5rem;
-  min-height: 170px;
-  padding: 0 3.5rem;
-  text-decoration: none;
-  color: inherit;
-}
-
 .person-image {
-  flex: 0 0 auto;
-  width: 150px;
-  height: 150px;
-  border-radius: 50%;
-  object-fit: cover;
+    max-height: 300px;
+    max-width: 150px;
 }
 
-.person-name {
-  font-weight: 400;
+.person-image-sm {
+    min-width: 100px;
+    max-height: 200px;
+    max-width: 100px;
 }
 
-/* Same look as the original card: plain text, clickable */
-a.person-card,
-a.person-card:hover {
-  color: inherit;
-  font-weight: 400;
+.image-cropper {
+    padding: 0px;
+    border-radius: 50%;
+    max-height: 150px;
+    max-width: 150px;
+    position: relative;
+    overflow: hidden;
 }
 
-@media (max-width: 575.98px) {
-  .person-card {
-    gap: 1rem;
-    padding: 0 2.5rem;
-  }
+.image-cropper-sm {
+    padding: 0px;
+    border-radius: 50%;
+    max-height: 100px;
+    max-width: 100px;
+    position: relative;
+    overflow: hidden;
+}
 
-  .person-image {
-    width: 100px;
-    height: 100px;
-  }
-
-  .person-name {
-    font-size: 1.15rem !important;
-  }
+.clickable:hover {
+    cursor: pointer;
 }

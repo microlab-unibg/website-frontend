@@ -1,44 +1,46 @@
 <app-banner></app-banner>
 
-<div class="container">
-  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
-    <div class="d-flex flex-wrap align-items-center gap-2">
+<div class="container mt-5">
+  <div class="row justify-content-start mb-4">
+    <div class="col col-12 col-sm-12 col-md-10 col-lg-10 col-xl-10 justify-content-start">
       <span class="fs-5">The listed theses are not suiting you?</span>
-      <a class="btn btn-outline-primary btn-custom" href="mailto:ulabunibg@gmail.com?subject=Richiesta%20tesi">Click to contact us!</a>
+      <a class="ms-2" href='mailto:ulabunibg@gmail.com?subject=Richiesta tesi'>
+        <button type="button" class="btn btn-outline-primary btn-custom align-self-center">Click to contact us!</button>
+      </a>
     </div>
-    <div ngbDropdown placement="bottom-end" display="dynamic">
-      <button class="btn filter-btn" type="button" id="thesisFilter" ngbDropdownToggle>
-        Filter: {{ filterSelection }} <svg class="bi " width="1em" height="1em" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6 10.5a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 0 1h-3a.5.5 0 0 1-.5-.5zm-2-3a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-7a.5.5 0 0 1-.5-.5zm-2-3a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5z"/></svg>
+    <div class="d-flex col col-12 col-sm-12 col-md-2 col-lg-2 col-xl-2 justify-content-end" ngbDropdown>
+      <button class="btn filter-btn" type="button" id="dropdownMenuButton1" ngbDropdownToggle>
+        Filter: {{ filterSelection }} <svg class="bi bi-filter" width="1em" height="1em" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6 10.5a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 0 1h-3a.5.5 0 0 1-.5-.5zm-2-3a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-7a.5.5 0 0 1-.5-.5zm-2-3a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5z"/></svg>
       </button>
-      <div ngbDropdownMenu aria-labelledby="thesisFilter">
-        <button ngbDropdownItem type="button" (click)="filterThesis('All')">All</button>
-        <button ngbDropdownItem type="button" (click)="filterThesis('Bachelor')">Bachelor</button>
-        <button ngbDropdownItem type="button" (click)="filterThesis('Master')">Master</button>
-      </div>
+      <ul class="dropdown-menu" ngbDropdownMenu aria-labelledby="dropdownMenuButton1">
+        <li><a class="dropdown-item" ngbDropdownItem role="button" (click)="filterThesis('All')">All</a></li>
+        <li><a class="dropdown-item" ngbDropdownItem role="button" (click)="filterThesis('Bachelor')">Bachelor</a></li>
+        <li><a class="dropdown-item" ngbDropdownItem role="button" (click)="filterThesis('Master')">Master</a></li>
+      </ul>
     </div>
   </div>
-
-  <!-- Admin tools -->
+  <!-- Admin tools (only for logged-in admins) -->
   <div *ngIf="isLogged" class="d-flex flex-wrap align-items-center gap-3 mb-4">
     <button type="button" class="btn btn-outline-secondary btn-sm" (click)="optimizeImages()" [disabled]="optimizing || loading">
-      <fa-icon [icon]="faWand" class="me-1"></fa-icon>{{ optimizing ? 'Optimizing...' : 'Optimize heavy images' }}
+      {{ optimizing ? 'Optimizing...' : 'Optimize heavy images' }}
     </button>
     <small class="text-muted" aria-live="polite">{{ optimizeMessage }}</small>
   </div>
-
-  <div class="row g-4 mb-5">
-    <!-- Add card (admins only) -->
-    <div *ngIf="isLogged" class="col-12 col-md-6 col-xl-4">
-      <button type="button" class="btn btn-outline-primary btn-custom border-custom add-card w-100 h-100" routerLink="thesis-form" aria-label="Add a new thesis proposal">
-        <fa-icon [icon]="faPlus" size="3x"></fa-icon>
-      </button>
-    </div>
-
-    <!-- Loading skeletons -->
+  <div class="row justify-content-left">
+    <!-- add col (only if logged) -->
+    <ng-container *ngIf="isLogged">
+      <div class="col col-12 col-sm-12 col-md-6 col-lg-6 col-xl-4 text-container px-lg-2 mb-5">
+        <button type="button" class="btn btn-outline-primary btn-custom border-custom border-custom-cards w-100 h-100" routerLink="thesis-form">
+          <fa-icon [icon]="faPlus" size="3x"></fa-icon>
+        </button>
+      </div>
+    </ng-container>
+    <!-- col n -->
+    <!-- Loading placeholders, same size as the cards -->
     <ng-container *ngIf="loading">
-      <div *ngFor="let s of skeletons" class="col-12 col-md-6 col-xl-4" aria-hidden="true">
-        <div class="card thesis-card skeleton-card h-100">
-          <div class="thesis-img skeleton"></div>
+      <div *ngFor="let s of skeletons" class="col col-12 col-sm-12 col-md-6 col-lg-6 col-xl-4 text-container px-lg-2 mb-5 d-flex align-self-stretch" aria-hidden="true">
+        <div class="card card-border-custom border-custom-cards w-100 skeleton-card">
+          <div class="px-2 pt-2" style="margin-top: 24px; margin-bottom: 10px"><div class="skeleton carousel-item-crop"></div></div>
           <div class="card-body">
             <div class="skeleton skeleton-line w-75 mb-3"></div>
             <div class="skeleton skeleton-line mb-2"></div>
@@ -47,90 +49,136 @@
         </div>
       </div>
     </ng-container>
-
-    <div *ngIf="!loading && loadError" class="col-12">
-      <p class="lead">Thesis proposals could not be loaded. Please check your connection and reload the page.</p>
-    </div>
-
-    <div *ngIf="!loading && !loadError && filteredThesis.length === 0" class="col-12">
-      <p class="lead">We are sorry but there are no thesis available at this time!</p>
-      <p class="lead">Come back later!</p>
-    </div>
-
-    <div *ngFor="let t of filteredThesis; trackBy: trackById; let idx = index" class="col-12 col-md-6 col-xl-4 d-flex">
-      <article class="card thesis-card w-100" [ngClass]="{
-          'border-ongoing': t.status === 'ongoing',
-          'border-done': t.status === 'done',
-          'border-master': t.status === 'available' && t.master && !t.bachelor,
-          'border-bachelor': t.status === 'available' && t.bachelor && !t.master,
-          'border-bachelormaster': t.status === 'available' && t.bachelor && t.master
-        }">
-        <div class="badges">
-          <span *ngIf="t.bachelor" class="badge bg-bachelor">Bachelor</span>
-          <span *ngIf="t.master" class="badge bg-master">Master</span>
-          <span class="badge" [ngClass]="{
-              'bg-success': t.status === 'available',
-              'bg-ongoing': t.status === 'ongoing',
-              'bg-done': t.status === 'done'
-            }">{{ t.status | titlecase }}</span>
-        </div>
-
-        <div class="px-2">
-          <img *ngIf="t.imgUrl; else noImg" [src]="t.imgUrl" class="thesis-img img-placeholder" [class.img-done]="t.status === 'done'"
-            alt="" width="400" height="225" [attr.loading]="idx < 3 ? 'eager' : 'lazy'" decoding="async">
+    <ng-container *ngIf="!loading && loadError">
+      <p class="lead mb-5">Thesis proposals could not be loaded. Please check your connection and reload the page.</p>
+    </ng-container>
+    <ng-container *ngIf="!loading && !loadError && filteredThesis.length == 0">
+      <p class="lead">
+        We are sorry but there are no thesis available at this time!
+      </p>
+      <p class="lead mb-5">
+        Come back later!
+      </p>
+    </ng-container>
+    <ng-container *ngIf="!loading">
+      <div class="col col-12 col-sm-12 col-md-6 col-lg-6 col-xl-4 text-container px-lg-2 mb-5 d-flex align-self-stretch" *ngFor="let t of filteredThesis; trackBy: trackById">
+        <div class="card card-border-custom border-custom-cards w-100" [ngClass]="{
+          'border-ongoing': t.status == 'ongoing',
+          'border-done': t.status == 'done',
+          'border-master': t.master == true && t.bachelor == false,
+          'border-bachelor': t.bachelor == true && t.master == false,
+          'border-bachelormaster': t.bachelor == true && t.master == true
+          }">
+          <div>
+            <span [hidden]="!t.bachelor" class="badge bg-success ms-1 mt-1" style="font-weight: 500;" [ngClass]="{
+              'bg-bachelor': t.bachelor == true
+              }">Bachelor</span>
+            <span [hidden]="!t.master" class="badge bg-success ms-1 mt-1" style="font-weight: 500;" [ngClass]="{
+              'bg-master': t.master == true
+              }">Master</span>
+            <span class="badge bg-success ms-1 mt-1" style="font-weight: 500;" [ngClass]="{
+              'bg-available': t.status == 'available',
+              'bg-ongoing': t.status == 'ongoing',
+              'bg-done': t.status == 'done',
+              }">{{ t.status | titlecase }}</span>
+          </div>
+          <ng-container *ngIf="t.imgUrl; else noImg">
+            <img [src]="t.imgUrl" class="card-img-top carousel-item-crop px-2 pt-2" [ngClass]="{'img-done': t.status == 'done'}" alt="" style="margin-bottom: 10px" loading="lazy" decoding="async">
+          </ng-container>
           <ng-template #noImg>
-            <img [src]="placeholderImg" class="thesis-img img-placeholder" [class.img-done]="t.status === 'done'"
-              alt="" width="400" height="225" loading="lazy" decoding="async" [style.filter]="'hue-rotate(' + hue(t.id) + 'deg)'">
+            <img [src]="placeholderImg" class="card-img-top carousel-item-crop px-2 pt-2" [ngClass]="{'img-done': t.status == 'done'}" alt=""
+            loading="lazy" decoding="async" [style]="'margin-bottom: 10px; filter: hue-rotate(' + hue(t.id) + 'deg)'">
           </ng-template>
-        </div>
-
-        <div class="card-body d-flex flex-column">
-          <h5 class="card-title">{{ t.title }}</h5>
-          <p class="card-text mb-0 description" [class.clamped]="!expanded.has(t.id)">{{ t.description }}</p>
-          <button *ngIf="t.description.length > previewChars" type="button" class="btn btn-link p-0 mb-2 text-start show-more"
-            (click)="toggle(t)" [attr.aria-expanded]="expanded.has(t.id)">
-            {{ expanded.has(t.id) ? '- Show less' : '+ Show more' }}
-          </button>
-
-          <div class="mt-auto d-flex align-items-end justify-content-between gap-2 pt-2">
-            <div class="min-w-0">
-              <a class="author-link d-inline-block text-truncate mw-100" [href]="mailto(t)" [ngClass]="'tone-' + (t.status === 'available' ? (t.master && !t.bachelor ? 'master' : t.bachelor && !t.master ? 'bachelor' : 'both') : t.status)"
-                ngbTooltip="Send an email to {{ t.author | titlecase }}" tooltipClass="tooltip-other" placement="bottom" triggers="hover">
-                <fa-icon [icon]="faEnvelope" class="me-1"></fa-icon>{{ t.author | titlecase }}
-              </a>
-              <div class="last-update" [ngClass]="{'font-ongoing': t.status === 'ongoing', 'font-done': t.status === 'done', 'font-master': t.status === 'available' && t.master && !t.bachelor, 'font-bachelor': t.status === 'available' && t.bachelor && !t.master}">Last update: {{ t.date }}</div>
-            </div>
-            <div class="d-flex gap-3 flex-shrink-0 actions" [ngClass]="'tone-' + (t.status === 'available' ? (t.master && !t.bachelor ? 'master' : t.bachelor && !t.master ? 'bachelor' : 'both') : t.status)">
-              <a *ngIf="t.pdfUrl" [href]="t.pdfUrl" target="_blank" rel="noopener" aria-label="Open PDF"
-                ngbTooltip="Open PDF" tooltipClass="tooltip-other" placement="bottom" triggers="hover">
-                <fa-icon [icon]="faFilePdf" size="2x"></fa-icon>
-              </a>
-              <ng-container *ngIf="isLogged">
-                <button type="button" class="icon-btn" (click)="editThesis(t)" aria-label="Edit"
-                  ngbTooltip="Edit" tooltipClass="tooltip-other" placement="bottom" triggers="hover">
-                  <fa-icon [icon]="faPenToSquare" size="2x"></fa-icon>
-                </button>
-                <button type="button" class="icon-btn icon-trash" (click)="openModal(modal, t)" aria-label="Delete"
-                  ngbTooltip="Delete" tooltipClass="tooltip-delete" placement="bottom" triggers="hover">
-                  <fa-icon [icon]="faTrashCan" size="2x"></fa-icon>
-                </button>
-              </ng-container>
+          <div class="card-body d-flex flex-column">
+            <h5 class="card-title">{{ t.title }}</h5>
+            <p class="card-text card-collapse mb-0" [class.show]="expanded.has(t.id)">
+              {{ t.description }}
+            </p>
+            <ng-container *ngIf="t.description.length >= previewChars">
+              <a class="mt-0 mb-2" href="#" onclick="return false;" (click)="toggle(t)">{{ expanded.has(t.id) ? ' - Show less': '+ Show more' }}</a>
+            </ng-container>
+            <div class="mt-auto">
+              <div class="row">
+                <div class="col-6 text-start align-self-end">
+                  <div class="row">
+                    <a [href]="mailto(t)">
+                      <span class="fs-7 mb-2" [ngClass]="{
+                        'icon-ongoing': t.status == 'ongoing',
+                        'icon-done': t.status == 'done',
+                        'icon-master': t.master == true && t.bachelor == false,
+                        'icon-bachelor': t.bachelor == true && t.master == false,
+                        'icon-bachelormaster': t.bachelor == true && t.master == true
+                        }" tabindex="0" placement="bottom" ngbTooltip="Send an email to {{ t.author | titlecase }}" tooltipClass="tooltip-other">
+                      <fa-icon [icon]="faEnvelope" class="me-1"></fa-icon>{{ t.author | titlecase }}
+                    </span></a>
+                  </div>
+                  <span style="font-size: 8pt" class="mb-1" [ngClass]="{
+                    'font-ongoing': t.status == 'ongoing',
+                    'font-done': t.status == 'done',
+                    'font-master': t.master == true && t.bachelor == false,
+                    'font-bachelor': t.bachelor == true && t.master == false
+                    }">Last update: {{ t.date }}</span>
+                </div>
+                <div class="col-6 text-end">
+                  <div class="row justify-content-end me-2 fs-5">
+                    <div class="col-3 me-2 me-md-2 me-lg-1 me-xl-1">
+                      <a *ngIf="t.pdfUrl" [href]="t.pdfUrl" target="_blank" rel="noopener" aria-label="Open PDF">
+                        <fa-icon [icon]="faFilePdf" size="2x" class="ms-2" [ngClass]="{
+                          'icon-ongoing': t.status == 'ongoing',
+                          'icon-done': t.status == 'done',
+                          'icon-master': t.master == true && t.bachelor == false,
+                          'icon-bachelor': t.bachelor == true && t.master == false,
+                          'icon-bachelormaster': t.bachelor == true && t.master == true
+                          }" tabindex="0" placement="bottom" ngbTooltip="Open PDF" tooltipClass="tooltip-other"></fa-icon>
+                      </a>
+                    </div>
+                    <ng-container *ngIf="isLogged">
+                      <div class="col-3 me-2 me-md-2 me-lg-1 me-xl-1">
+                        <a role="button" (click)="editThesis(t)">
+                          <fa-icon [icon]="faPenToSquare" size="2x" class="ms-2" [ngClass]="{
+                            'icon-ongoing': t.status == 'ongoing',
+                            'icon-done': t.status == 'done',
+                            'icon-master': t.master == true && t.bachelor == false,
+                            'icon-bachelor': t.bachelor == true && t.master == false,
+                            'icon-bachelormaster': t.bachelor == true && t.master == true
+                            }" tabindex="0" placement="bottom" ngbTooltip="Edit" tooltipClass="tooltip-other"></fa-icon>
+                        </a>
+                      </div>
+                      <div class="col-3 me-2 me-md-2 me-lg-0 me-xl-0">
+                        <!-- It pops up the modal -->
+                        <a role="button" (click)="openModal(modal, t)">
+                          <fa-icon [icon]="faTrashCan" size="2x" class="icon-trash ms-2" [ngClass]="{
+                            'icon-ongoing': t.status == 'ongoing',
+                            'icon-done': t.status == 'done',
+                            'icon-master': t.master == true && t.bachelor == false,
+                            'icon-bachelor': t.bachelor == true && t.master == false,
+                            'icon-bachelormaster': t.bachelor == true && t.master == true
+                            }" tabindex="0" placement="bottom" ngbTooltip="Delete" tooltipClass="tooltip-delete"></fa-icon>
+                        </a>
+                      </div>
+                    </ng-container>
+                  </div>
+                  <!-- Modal for deletion of n-th element -->
+                  <ng-template #modal let-modal>
+                    <div class="modal-header">
+                      <h4 class="modal-title" id="modal">Danger zone!</h4>
+                      <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
+                    </div>
+                    <div class="modal-body">
+                      Are you really sure you want to cancel the thesis "{{ t.title }}"?
+                    </div>
+                    <div class="modal-footer">
+                      <button type="button" class="btn btn-primary" (click)="modal.close(false)">No</button>
+                      <button type="button" class="btn btn-danger" (click)="modal.close(true)">Yes</button>
+                    </div>
+                  </ng-template>
+                </div>
+              </div>
             </div>
           </div>
         </div>
-      </article>
-    </div>
+      </div>
+      <!-- end col n -->
+    </ng-container>
   </div>
 </div>
-
-<ng-template #modal let-modal>
-  <div class="modal-header">
-    <h4 class="modal-title">Danger zone!</h4>
-    <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
-  </div>
-  <div class="modal-body">Are you really sure you want to delete this thesis proposal?</div>
-  <div class="modal-footer">
-    <button type="button" class="btn btn-primary" (click)="modal.close(false)">No</button>
-    <button type="button" class="btn btn-danger" (click)="modal.close(true)">Yes</button>
-  </div>
-</ng-template>

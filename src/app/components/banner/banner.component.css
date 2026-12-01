@@ -1,25 +1,4 @@
-.banner {
-  background-color: #8fa3c4;
-  overflow: hidden;
-}
-
-.banner-img {
-  display: block;
-  width: 100%;
-  height: 160px;
-  object-fit: cover;
-}
-
-.banner-tall .banner-img {
-  height: 200px;
-}
-
-@media (min-width: 768px) {
-  .banner-img {
-    height: 200px;
-  }
-
-  .banner-tall .banner-img {
-    height: 300px;
-  }
+/* from the original home.component.css */
+.carousel-top {
+  margin-top: -5px;
 }
