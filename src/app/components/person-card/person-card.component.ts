@@ -1,25 +1,18 @@
-import { Component, Input } from '@angular/core';
-
-interface Person {
-  fullname?: string;
-  role?: string,
-  image_link?: string;
-  page_link?: string
-}
+import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
+import { Person } from '@components/people-carousel/people-carousel.component';
 
 @Component({
   selector: 'app-person-card',
   templateUrl: './person-card.component.html',
-  styleUrls: ['./person-card.component.css']
+  styleUrls: ['./person-card.component.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class PersonCardComponent {
+  @Input() personInfo!: Person;
 
-  @Input('personInfo') personInfo: Person = {};
-
-  onImageClick(link: string | URL | undefined) {
-    window.open(link, "_blank");
+  open() {
+    if (this.personInfo.page_link) {
+      window.open(this.personInfo.page_link, '_blank', 'noopener');
+    }
   }
-
 }
-
-

@@ -1,0 +1,14 @@
+<div class="carousel slide mb-5" [class.carousel-top]="size === 'tall'">
+  <div class="carousel-inner">
+    <div class="carousel-item active">
+      <picture>
+        <source media="(max-width: 767.98px)" type="image/webp" sizes="100vw"
+          srcset="assets/web/banner/silicon-m-800.webp 800w, assets/web/banner/silicon-m-1200.webp 1200w">
+        <source type="image/webp" sizes="100vw"
+          srcset="assets/web/banner/silicon-1024.webp 1024w, assets/web/banner/silicon-1600.webp 1600w, assets/web/banner/silicon-2400.webp 2400w">
+        <img class="d-block w-100" [class.carousel-item-crop-home]="size === 'tall'" [class.carousel-item-crop]="size !== 'tall'"
+          src="assets/web/banner/silicon-1600.webp" width="1600" height="505" alt="First slide" fetchpriority="high" decoding="async">
+      </picture>
+    </div>
+  </div>
+</div>

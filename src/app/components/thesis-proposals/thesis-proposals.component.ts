@@ -1,218 +1,215 @@
-import { Component, OnDestroy, OnInit, ChangeDetectorRef, NgZone } from '@angular/core';
-import { UserSessionService } from '@services/user-session.service';
-import { SupabaseService } from '@services/supabase.service';
-import { Subject, takeUntil } from 'rxjs';
-
-import { faFilePdf, faTrashCan, faPenToSquare, faEnvelope } from '@fortawesome/free-regular-svg-icons';
-import { faPlus } from '@fortawesome/free-solid-svg-icons'
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, TemplateRef } from '@angular/core';
+import { Router } from '@angular/router';
+import { NgbModal, NgbModalOptions } from '@ng-bootstrap/ng-bootstrap';
+import { faEnvelope, faFilePdf, faPenToSquare, faTrashCan } from '@fortawesome/free-regular-svg-icons';
+import { faPlus, faWandMagicSparkles } from '@fortawesome/free-solid-svg-icons';
+import { Subject, distinctUntilChanged, switchMap, takeUntil } from 'rxjs';
 
 import { Thesis } from '@models/thesis';
-import { Router } from '@angular/router';
+import { SupabaseService } from '@services/supabase.service';
+import { UserSessionService } from '@services/user-session.service';
+import { compressImage, storageName } from '../../utils/image-compress';
 
-import { NgbModal, NgbModalOptions } from '@ng-bootstrap/ng-bootstrap';
+type Filter = 'All' | 'Bachelor' | 'Master';
+
+const STATUS_ORDER: Record<string, number> = { available: 0, ongoing: 1, done: 2 };
+const DESCRIPTION_PREVIEW_CHARS = 140;
+/** Images above this size are re-encoded by the admin "optimize images" action */
+const HEAVY_IMAGE_BYTES = 250 * 1024;
 
 @Component({
   selector: 'app-thesis-proposals',
   templateUrl: './thesis-proposals.component.html',
-  styleUrls: ['./thesis-proposals.component.css']
+  styleUrls: ['./thesis-proposals.component.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ThesisProposalsComponent implements OnInit, OnDestroy {
-  // FontAwesome
   faFilePdf = faFilePdf;
   faPenToSquare = faPenToSquare;
   faTrashCan = faTrashCan;
   faPlus = faPlus;
   faEnvelope = faEnvelope;
+  faWand = faWandMagicSparkles;
 
-  destroyed$ = new Subject<boolean>();
+  readonly placeholderImg = 'assets/web/banner/silicon-m-800.webp';
+  readonly skeletons = [0, 1, 2];
+  readonly previewChars = DESCRIPTION_PREVIEW_CHARS;
+
   isLogged = false;
+  loading = true;
+  loadError = false;
+  thesis: Thesis[] = [];
+  filteredThesis: Thesis[] = [];
+  filterSelection: Filter = 'All';
+  expanded = new Set<string>();
+  optimizing = false;
+  optimizeMessage = '';
 
-  thesis: Thesis[];
-  filteredThesis: Thesis[];
-  doneThesis: Thesis[];
-
-  // Modal options
-  ngbModalOptions: NgbModalOptions = {
-      backdrop : 'static',
-      keyboard : false
-  };
-
-  // for show more/less
-  needsShow: boolean[] = [];
-  show: boolean[] = [];
-
-  // for filter
-  filterSelection: string = 'All';
+  private destroyed$ = new Subject<void>();
+  private modalOptions: NgbModalOptions = { backdrop: 'static', keyboard: false, centered: true };
 
   constructor(
     private userService: UserSessionService,
     private supabase: SupabaseService,
     private router: Router,
     private modalService: NgbModal,
-    private cdr: ChangeDetectorRef,
-    private ngZone: NgZone
-  ) {
-    this.thesis = [];
-    this.filteredThesis = [];
-    this.doneThesis = [];
-    this.supabase.watchTheses().pipe(takeUntil(this.destroyed$)).subscribe((data) => {
-      data.sort(function(t1, t2){
-        var d1 = t1.date.split('/').reverse().join(),
-            d2 = t2.date.split('/').reverse().join();
-        return d1 > d2 ? 1 : (d1 < d2 ? -1 : 0);
-      })
-      data.sort((t1,t2) => {
-        const s1 = t1.status;
-        const s2 = t2.status;
-        if (!s1 || s1 === 'available') {
-          return -1;
-        } else if (!s2 || s2 === 'available') {
-          return 1;
-        } else {
-          if (s1 === 'ongoing') {
-            return -1;
-          } else if (s2 === 'ongoing') {
-            return 1;
-          } else {
-            return 0;
-          }
-        }
-      })
-      data.map((t) => t.status = 'status' in t && t.status ? t.status : 'available')
-      // for read more/less
-      data.forEach((t, idx) => {
-        this.needsShow[idx] = t.description.length < 140 ? false : true;
-        this.show[idx] = false;
-        t.imgUrl = t.imgRef ? this.supabase.getPublicUrl(t.imgRef) : '';
-      });
-      this.thesis = data;
-      this.filteredThesis = this.thesis;
-      this.ngZone.run(() => this.cdr.detectChanges());
-    });
-  }
+    private cdr: ChangeDetectorRef
+  ) {}
 
   ngOnInit(): void {
-    this.userService.loggedSubject.pipe(takeUntil(this.destroyed$)).subscribe(
-      isLogged => {
-        this.isLogged = isLogged;
-      }
-    )
+    this.userService.loggedSubject
+      .pipe(
+        distinctUntilChanged(),
+        switchMap(isLogged => {
+          this.isLogged = isLogged;
+          this.cdr.markForCheck();
+          // Realtime updates are only useful for admins editing the list
+          return this.supabase.watchTheses(isLogged);
+        }),
+        takeUntil(this.destroyed$)
+      )
+      .subscribe({
+        next: data => {
+          this.thesis = this.prepare(data);
+          this.applyFilter();
+          this.loading = false;
+          this.loadError = false;
+          this.cdr.markForCheck();
+        },
+        error: err => {
+          console.error('Unable to load thesis proposals', err);
+          this.loading = false;
+          this.loadError = true;
+          this.cdr.markForCheck();
+        }
+      });
   }
 
   ngOnDestroy() {
-    this.destroyed$.next(true);
+    this.destroyed$.next();
     this.destroyed$.complete();
   }
 
-  parseDate(dateString: string): Date {
-    const [day, month, year] = dateString.split('/');
-    return new Date(+year, +month, +day);
-  }
-
-  downloadFromUrl(pdfRef: string) {
-    if (pdfRef) {
-      this.supabase.downloadBlob(pdfRef)
-        .then((blob) => {
-          const url = URL.createObjectURL(blob);
-          window.open(url);
-        })
-        .catch(() => {
-          return;
-        });
+  private prepare(data: Thesis[]): Thesis[] {
+    for (const t of data) {
+      t.status = t.status || 'available';
+      t.imgUrl = t.imgRef ? this.supabase.getPublicUrl(t.imgRef) : '';
+      t.pdfUrl = t.pdfRef ? this.supabase.getPublicUrl(t.pdfRef) : '';
     }
+    // Available first, then ongoing, then done; newest first inside each group
+    return data.sort((a, b) =>
+      (STATUS_ORDER[a.status] ?? 0) - (STATUS_ORDER[b.status] ?? 0) ||
+      this.dateKey(b.date).localeCompare(this.dateKey(a.date))
+    );
   }
 
-  stringToColour(str: string) {
+  /** dd/mm/yyyy -> yyyymmdd for sorting */
+  private dateKey(date: string): string {
+    const [d = '', m = '', y = ''] = (date || '').split('/');
+    return y + m.padStart(2, '0') + d.padStart(2, '0');
+  }
+
+  filterThesis(type: Filter) {
+    this.filterSelection = type;
+    this.applyFilter();
+  }
+
+  private applyFilter() {
+    const type = this.filterSelection;
+    this.filteredThesis =
+      type === 'Bachelor' ? this.thesis.filter(t => t.bachelor) :
+      type === 'Master' ? this.thesis.filter(t => t.master) :
+      this.thesis;
+  }
+
+  toggle(t: Thesis) {
+    this.expanded.has(t.id) ? this.expanded.delete(t.id) : this.expanded.add(t.id);
+  }
+
+  trackById(_: number, t: Thesis) {
+    return t.id;
+  }
+
+  mailto(t: Thesis): string {
+    return `mailto:${t.email}?subject=${encodeURIComponent('Richiesta tesi "' + t.title + '"')}`;
+  }
+
+  hue(str: string): number {
     let hash = 0;
-    for (var i = 0; i < str.length; i++) {
+    for (let i = 0; i < str.length; i++) {
       hash = str.charCodeAt(i) + ((hash << 5) - hash);
     }
-    let colour = '0';
-    for (let i = 0; i < 3; i++) {
-      const value = (hash >> (i * 8)) & 0xFF;
-      colour += value.toString();
-    }
-    return colour;
+    return Math.abs(hash) % 360;
   }
 
-  editThesis(docId: string) {
-    this.supabase.getThesis(docId)
-      .then((docObj) => {
-        if (!docObj) {
-          return;
-        }
-        this.router.navigate(['thesis-proposals/thesis-form'], {
-          queryParams: {
-            id: docId,
-            docObj: JSON.stringify({
-              title: docObj.title,
-              description: docObj.description,
-              imgRef: docObj.imgRef,
-              pdfRef: docObj.pdfRef,
-              master: docObj.master,
-              bachelor: docObj.bachelor,
-              status: docObj.status,
-              author: docObj.author,
-              date: docObj.date,
-              email: docObj.email
-            })
-          }
-        });
-      });
+  editThesis(t: Thesis) {
+    this.router.navigate(['thesis-proposals/thesis-form'], { queryParams: { id: t.id } });
   }
 
-  deleteThesis(docId: string) {
-    this.supabase.getThesis(docId)
-      .then(async (docObj) => {
-        if (!docObj) {
-          return;
-        }
-        if (docObj.pdfRef) {
-          try {
-            await this.supabase.deleteFile(docObj.pdfRef);
-          } catch {
-            console.log("PDF delete unsuccessful.")
-          }
-        }
-        if (docObj.imgRef) {
-          try {
-            await this.supabase.deleteFile(docObj.imgRef);
-          } catch {
-            console.log("Img delete unsuccessful.")
-          }
-        }
+  openModal(modal: TemplateRef<unknown>, t: Thesis) {
+    this.modalService.open(modal, this.modalOptions).result.then(
+      confirmed => confirmed && this.deleteThesis(t),
+      () => {}
+    );
+  }
+
+  private async deleteThesis(t: Thesis) {
+    for (const ref of [t.pdfRef, t.imgRef]) {
+      if (ref) {
         try {
-          await this.supabase.deleteThesis(docId);
+          await this.supabase.deleteFile(ref);
         } catch {
-          console.log("Document delete unsuccessful.")
+          console.warn('File delete unsuccessful:', ref);
         }
-      });
-  }
-
-  filterThesis(type: string) {
-    this.filterSelection = type;
-    type = type.toLowerCase();
-    if (type === "bachelor") {
-      this.filteredThesis = this.thesis.filter((t) => {
-        return t.bachelor;
-      })
-    } else if (type === "master") {
-      this.filteredThesis = this.thesis.filter((t) => {
-        return t.master;
-      })
-    } else {
-      this.filteredThesis = this.thesis;
+      }
+    }
+    try {
+      await this.supabase.deleteThesis(t.id);
+    } catch (err) {
+      console.error('Thesis delete unsuccessful', err);
     }
   }
 
-  openModal(modal: any) {
-		this.modalService.open(modal, this.ngbModalOptions).result.then(
-			(result) => {
-        if (result) {
-          this.deleteThesis(result);
+  /**
+   * Admin tool: re-encodes heavy thesis images (photos straight from a phone, large PNGs)
+   * as 1200 px WebP and points the thesis to the new file. Originals are left in the bucket.
+   */
+  async optimizeImages() {
+    if (this.optimizing) {
+      return;
+    }
+    this.optimizing = true;
+    let done = 0;
+    let saved = 0;
+    const candidates = this.thesis.filter(t => t.imgRef && !t.imgRef.endsWith('.webp'));
+    try {
+      for (const [i, t] of candidates.entries()) {
+        this.optimizeMessage = `Checking image ${i + 1}/${candidates.length}...`;
+        this.cdr.markForCheck();
+        try {
+          const original = await this.supabase.downloadBlob(t.imgRef);
+          if (original.size < HEAVY_IMAGE_BYTES) {
+            continue;
+          }
+          const { blob, ext } = await compressImage(original);
+          if (blob === original) {
+            continue;
+          }
+          const name = storageName(t.imgRef.split('/').pop() || 'img', ext);
+          const ref = await this.supabase.uploadFile(blob, 'img/', name);
+          await this.supabase.updateImageRef(t.id, ref);
+          saved += original.size - blob.size;
+          done++;
+        } catch (err) {
+          console.warn('Could not optimize', t.imgRef, err);
         }
-      },
-			(reason) => { }
-		);
-	}
+      }
+      this.optimizeMessage = done
+        ? `Optimized ${done} image(s), ${(saved / 1048576).toFixed(1)} MB saved per page view. Reload to see the change.`
+        : 'All images are already light.';
+    } finally {
+      this.optimizing = false;
+      this.cdr.markForCheck();
+    }
+  }
 }

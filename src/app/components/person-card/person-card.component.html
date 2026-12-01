@@ -1,34 +1,21 @@
-<!-- <div class="card">
-    <div class="row">
-        <div class="col-12 col-md-7 image-col text-center px-lg-40">
-            <a href="{{personInfo.page_link}}" class="people-link"></a>
-            <img class="person-image person-image-fluid" src="{{personInfo.image_link}}" width="200px" />
-        </div>
-        <div class="col d-none d-md-block des-col">
-            <p class="person-name">{{personInfo.fullname}}</p>
-            <p class="person-role">{{personInfo.role}}</p> <br>
-        </div>
-    </div>
-</div> -->
-
 <div class="container">
     <div class="row justify-content-center align-items-center">
-        <div class="col-6 col-md-4 col-sm-6 clickable" (click)="onImageClick(personInfo.page_link)">
+        <div class="col-5 col-sm-6 col-md-4" [class.clickable]="personInfo.page_link" (click)="open()">
             <div class="row justify-content-center">
                 <div class="image-cropper d-none d-md-block">
-                    <img class="person-image" src="{{personInfo.image_link}}" />
+                    <img class="person-image" [src]="personInfo.image_link" [alt]="personInfo.fullname" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
                 </div>
                 <div class="image-cropper-sm d-xl-none d-lg-none d-md-none">
-                    <img class="person-image-sm" src="{{personInfo.image_link}}" />
+                    <img class="person-image-sm" [src]="personInfo.image_link" [alt]="personInfo.fullname" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
                 </div>
             </div>
         </div>
-        <div class="col-4 col-md-5 col-sm-4 clickable" (click)="onImageClick(personInfo.page_link)">
+        <div class="col-7 col-sm-4 col-md-5" [class.clickable]="personInfo.page_link" (click)="open()">
             <div class="row mb-2">
-                <span class="fs-4">{{personInfo.fullname}}</span>
+                <span class="fs-4">{{ personInfo.fullname }}</span>
             </div>
             <div class="row">
-                <span class="fs-6">{{personInfo.role}}</span>
+                <span class="fs-6">{{ personInfo.role }}</span>
             </div>
         </div>
     </div>

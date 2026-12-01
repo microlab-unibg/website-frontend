@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css?family=Cabin+Sketch');
+@import url('https://fonts.googleapis.com/css2?family=Cabin+Sketch&display=swap');
 
 h1 {
 	font-family: 'Cabin Sketch', cursive;
@@ -41,14 +41,14 @@ a:hover {
 }
 
 .red {
-	background: url(../../../assets/wip-animation/red-1.png) no-repeat center center;
+	background: url(../../../assets/web/wip/red-1.webp) no-repeat center center;
 	opacity: 0.4;
 	animation: red 3s linear infinite, opacityRed 5s linear alternate infinite;
   background-size: 68%;
 }
 
 .blue {
-	background: url(../../../assets/wip-animation/blue-1.png) no-repeat center center;
+	background: url(../../../assets/web/wip/blue-1.webp) no-repeat center center;
 	opacity: 1;
 	animation: blue 3s linear infinite, opacityBlue 5s linear alternate infinite;
   background-size: 68%;
@@ -66,67 +66,67 @@ a:hover {
 
 @keyframes blue {
 	0% {
-		background-image: url(../../../assets/wip-animation/blue-1.png)
+		background-image: url(../../../assets/web/wip/blue-1.webp)
   }
 	9.09% {
-		background-image: url(../../../assets/wip-animation/blue-2.png)
+		background-image: url(../../../assets/web/wip/blue-2.webp)
   }
 	27.27% {
-		background-image: url(../../../assets/wip-animation/blue-3.png)
+		background-image: url(../../../assets/web/wip/blue-3.webp)
   }
 	36.36% {
-		background-image: url(../../../assets/wip-animation/blue-4.png)
+		background-image: url(../../../assets/web/wip/blue-4.webp)
   }
 	45.45% {
-		background-image: url(../../../assets/wip-animation/blue-5.png)
+		background-image: url(../../../assets/web/wip/blue-5.webp)
   }
 	54.54% {
-		background-image: url(../../../assets/wip-animation/blue-6.png)
+		background-image: url(../../../assets/web/wip/blue-6.webp)
   }
 	63.63% {
-		background-image: url(../../../assets/wip-animation/blue-7.png)
+		background-image: url(../../../assets/web/wip/blue-7.webp)
   }
 	72.72% {
-		background-image: url(../../../assets/wip-animation/blue-8.png)
+		background-image: url(../../../assets/web/wip/blue-8.webp)
   }
 	81.81% {
-		background-image: url(../../../assets/wip-animation/blue-9.png)
+		background-image: url(../../../assets/web/wip/blue-9.webp)
   }
 	100% {
-		background-image: url(../../../assets/wip-animation/blue-1.png)
+		background-image: url(../../../assets/web/wip/blue-1.webp)
   }
 }
 
 @keyframes red {
 	0% {
-		background-image: url(../../../assets/wip-animation/red-1.png)
+		background-image: url(../../../assets/web/wip/red-1.webp)
   }
 	9.09% {
-		background-image: url(../../../assets/wip-animation/red-2.png)
+		background-image: url(../../../assets/web/wip/red-2.webp)
   }
 	27.27% {
-		background-image: url(../../../assets/wip-animation/red-3.png)
+		background-image: url(../../../assets/web/wip/red-3.webp)
   }
 	36.36% {
-		background-image: url(../../../assets/wip-animation/red-4.png)
+		background-image: url(../../../assets/web/wip/red-4.webp)
   }
 	45.45% {
-		background-image: url(../../../assets/wip-animation/red-5.png)
+		background-image: url(../../../assets/web/wip/red-5.webp)
   }
 	54.54% {
-		background-image: url(../../../assets/wip-animation/red-6.png)
+		background-image: url(../../../assets/web/wip/red-6.webp)
   }
 	63.63% {
-		background-image: url(../../../assets/wip-animation/red-7.png)
+		background-image: url(../../../assets/web/wip/red-7.webp)
   }
 	72.72% {
-		background-image: url(../../../assets/wip-animation/red-8.png)
+		background-image: url(../../../assets/web/wip/red-8.webp)
   }
 	81.81% {
-		background-image: url(../../../assets/wip-animation/red-9.png)
+		background-image: url(../../../assets/web/wip/red-9.webp)
   }
 	100% {
-		background-image: url(../../../assets/wip-animation/red-1.png)
+		background-image: url(../../../assets/web/wip/red-1.webp)
   }
 }
 

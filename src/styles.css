@@ -1,5 +1,4 @@
-/* You can add global styles to this file, and also import other style files */
-@import '~bootstrap/dist/css/bootstrap.css';
+/* Global styles. Bootstrap and the self-hosted Roboto font are listed once in angular.json */
 
 html,
 body {
@@ -149,4 +148,37 @@ a:hover {
 }
 .tooltip-other.bs-tooltip-bottom .tooltip-arrow::before {
     border-bottom-color: #0096ff;
+}
+
+/*
+ * Typography of the original site. It came from Angular Material's prebuilt theme
+ * (class "mat-typography" on the page wrapper); only these rules are kept so the
+ * text looks exactly as before without loading the whole Material theme.
+ */
+.mat-typography {
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 20px;
+    font-family: Roboto, sans-serif;
+    letter-spacing: .0178571429em;
+}
+.mat-typography h1 { font-size: 24px; font-weight: 400; line-height: 32px; font-family: Roboto, sans-serif; letter-spacing: normal; margin: 0 0 16px; }
+.mat-typography h2 { font-size: 20px; font-weight: 500; line-height: 32px; font-family: Roboto, sans-serif; letter-spacing: .0125em; margin: 0 0 16px; }
+.mat-typography h3 { font-size: 16px; font-weight: 400; line-height: 28px; font-family: Roboto, sans-serif; letter-spacing: .009375em; margin: 0 0 16px; }
+.mat-typography h4 { font-size: 16px; font-weight: 400; line-height: 24px; font-family: Roboto, sans-serif; letter-spacing: .03125em; margin: 0 0 16px; }
+.mat-typography h5 { font: 400 calc(14px * 0.83)/20px Roboto, sans-serif; margin: 0 0 12px; }
+.mat-typography h6 { font: 400 calc(14px * 0.67)/20px Roboto, sans-serif; margin: 0 0 12px; }
+.mat-typography p { margin: 0 0 12px; }
+
+/* Inline Bootstrap Icons (same look as the old icon font, without the 118 KB font) */
+.bi {
+    display: inline-block;
+    vertical-align: -0.125em;
+    width: 1em;
+    height: 1em;
+}
+
+/* Anchor links (#particle, #CMS...) land below the fixed navbar */
+html {
+    scroll-padding-top: 72px;
 }

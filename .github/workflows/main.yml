@@ -19,13 +19,14 @@ jobs:
     runs-on: ubuntu-latest # La action verrà eseguita su l'ultima versione di Ubuntu
     steps:
       - name: Checkout
-        uses: actions/checkout@v3 # Operazione di checkout standard utile per la CI
+        uses: actions/checkout@v4 # Operazione di checkout standard utile per la CI
         with:
           persist-credentials: false
-      - name: Use Node.js 16.x
-        uses: actions/setup-node@v3 # Setup di Node utilizzando la action https://github.com/actions/setup-node
+      - name: Use Node.js 18.x
+        uses: actions/setup-node@v4 # Setup di Node utilizzando la action https://github.com/actions/setup-node
         with:
-          node-version: "16.x" # Nel nostro caso, utilizziamo la versione 16.x di Node
+          node-version: "18.x" # Node 16 is end-of-life; 18 is the newest version supported by Angular 15
+          cache: npm
       - name: Build
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
@@ -33,8 +34,7 @@ jobs:
           GOOGLE_AUTH_CLIENT_ID: ${{ secrets.GOOGLE_AUTH_CLIENT_ID }}
         run:
           | # Esecuzione dei comandi di setup e build del progetto Angular, non dimenticando il parametro --base-href nel comando di build!
-          npm install -g @angular/cli
-          npm install
+          npm ci
           npm run config
           npm run build:prod
           cd dist

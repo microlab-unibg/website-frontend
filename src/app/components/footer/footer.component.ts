@@ -1,15 +1,15 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { faResearchgate } from '@fortawesome/free-brands-svg-icons';
 import { faEnvelope } from '@fortawesome/free-regular-svg-icons';
-import { IconProp } from "@fortawesome/fontawesome-svg-core";
 
 @Component({
   selector: 'app-footer',
   templateUrl: './footer.component.html',
-  styleUrls: ['./footer.component.css']
+  styleUrls: ['./footer.component.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class FooterComponent {
-  // FontAwesome
-  faResearchgate = faResearchgate;
-  faEnvelope = faEnvelope;
+  readonly faResearchgate = faResearchgate;
+  readonly faEnvelope = faEnvelope;
+  readonly year = new Date().getFullYear();
 }

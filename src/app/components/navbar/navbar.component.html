@@ -1,101 +1,45 @@
-<nav
-  NgbDropdown
-  class="navbar navbar-expand-lg navbar-dark fixed-top navbar-custom px-3">
+<nav class="navbar navbar-expand-lg navbar-dark fixed-top navbar-custom px-3">
   <div class="me-auto">
     <a class="navbar-brand" routerLink="/home">
-      <img
-        src="assets/logos/Loghi_Proposte/ulab_logo_Pr_3.1_neg.png"
-        class="me-2 my-2 logo"
-        alt="Microlab logo"
-        loading="lazy" />
+      <img src="assets/web/logos/ulab-logo-neg.webp" class="me-2 my-2 logo" width="97" height="35" alt="Microlab logo" />
     </a>
   </div>
-  <button
-    NgbDropdownToggle
-    class="navbar-toggler"
-    type="button"
-    data-toggle="collapse"
-    data-target="#navbarSupportedContent"
-    aria-controls="navbarSupportedContent"
-    aria-expanded="false"
-    aria-label="Toggle navigation"
-    [attr.aria-expanded]="!collapsed"
-    (click)="collapsed = !collapsed">
+  <button class="navbar-toggler" type="button" aria-controls="navbarSupportedContent" aria-label="Toggle navigation"
+    [attr.aria-expanded]="!collapsed" (click)="collapsed = !collapsed">
     <span class="navbar-toggler-icon"></span>
   </button>
-  <div
-    class="navbar-collapse"
-    id="navbarSupportedContent"
-    [class.collapse]="collapsed">
+  <div class="navbar-collapse" id="navbarSupportedContent" [class.collapse]="collapsed">
     <ul class="navbar-nav mx-auto">
-      <li NgbDropdownItem class="nav-item active">
-        <a class="nav-link mx-2" routerLink="/research-interest"
-          >Research interest</a
-        >
+      <li class="nav-item active">
+        <a class="nav-link mx-2" routerLink="/research-interest">Research interest</a>
       </li>
-      <li class="nav-item mx-2" ngbDropdown>
-        <a
-          class="nav-link"
-          tabindex="0"
-          ngbDropdownToggle
-          id="navbarDropdown1"
-          role="button">
+      <li class="nav-item mx-2 dropdown">
+        <a class="nav-link dropdown-toggle" tabindex="0" id="navbarDropdown1" role="button" aria-haspopup="true"
+          [attr.aria-expanded]="projectsOpen" (click)="projectsOpen = !projectsOpen"
+          (keydown.enter)="projectsOpen = !projectsOpen" (keydown.escape)="projectsOpen = false">
           Projects
         </a>
-        <div
-          ngbDropdownMenu
-          aria-labelledby="navbarDropdown1"
-          class="dropdown-menu">
-          <a
-            ngbDropdownItem
-            href="https://cms.cern/"
-            >CMS</a
-          >
-          <a
-            ngbDropdownItem
-            href="https://gaps1.astro.ucla.edu/gaps/"
-            >GAPS</a
-          >
-          <a
-            ngbDropdownItem
-            href="https://www.belle2.org/"
-            >BELLE2</a
-          >
-          <a
-            ngbDropdownItem
-            href="https://www.centronazionalemost.it/"
-            >MOST</a
-          >
+        <div aria-labelledby="navbarDropdown1" class="dropdown-menu" [class.show]="projectsOpen" (keydown.escape)="projectsOpen = false">
+          <a class="dropdown-item" href="https://cms.cern/" target="_blank" rel="noopener" (click)="closeAfterClick()">CMS</a>
+          <a class="dropdown-item" href="https://gaps1.astro.ucla.edu/gaps/" target="_blank" rel="noopener" (click)="closeAfterClick()">GAPS</a>
+          <a class="dropdown-item" href="https://www.belle2.org/" target="_blank" rel="noopener" (click)="closeAfterClick()">BELLE2</a>
+          <a class="dropdown-item" href="https://www.centronazionalemost.it/" target="_blank" rel="noopener" (click)="closeAfterClick()">MOST</a>
         </div>
       </li>
-      <li NgbDropdownItem class="nav-item">
-        <a class="nav-link mx-2" routerLink="/thesis-proposals"
-          >Thesis proposals</a>
+      <li class="nav-item">
+        <a class="nav-link mx-2" routerLink="/thesis-proposals">Thesis proposals</a>
       </li>
-      <li NgbDropdownItem class="nav-item">
-        <a class="nav-link mx-2" routerLink="/resources"
-          >Resources</a>
+      <li class="nav-item">
+        <a class="nav-link mx-2" routerLink="/resources">Resources</a>
       </li>
-      <!--<li NgbDropdownItem class="nav-item">
-        <a class="nav-link nav-link-important mx-2" routerLink="/gaps-on-ice"
-          >GAPS (is up!)</a>
-      </li>-->
-      <!--<li NgbDropdownItem class="nav-item">
-        <a class="nav-link nav-link-important mx-2" routerLink="/giro-e"
-          >Giro-E 2025</a>
-      </li>-->
     </ul>
     <ul class="navbar-nav">
       <ng-container *ngIf="isLogged && currentUser; else noAvatar">
         <ng-container *ngIf="!showUserMenu; else showMenu">
           <div style="width: 91px" class="ms-2"></div>
           <div class="ms-auto me-2">
-            <img
-              [src]="currentUser.photoUrl"
-              alt="Avatar"
-              class="avatar"
-              (click)="showUserMenu = !showUserMenu"
-            />
+            <img [src]="currentUser.photoUrl" alt="Avatar" class="avatar" referrerpolicy="no-referrer"
+              (click)="showUserMenu = !showUserMenu" />
           </div>
         </ng-container>
         <ng-template #showMenu>
@@ -103,10 +47,7 @@
           <div class="ms-auto me-2">
             <button id="btn-logout" type="button" class="btn btn-primary">
               <span (click)="logout()" class="mx-2">Logout</span>
-              <img
-                [src]="currentUser.photoUrl"
-                alt="Avatar"
-                class="avatar"
+              <img [src]="currentUser.photoUrl" alt="Avatar" class="avatar" referrerpolicy="no-referrer"
                 (click)="showUserMenu = !showUserMenu" />
             </button>
           </div>

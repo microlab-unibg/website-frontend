@@ -1,17 +1,32 @@
-.picsum-img-wrapper {
-    border-radius: 50%;
+.carousel {
+  touch-action: pan-y;
 }
 
-.people_image {
-    border-radius: 50%;
+.track {
+  display: flex;
+  will-change: transform;
 }
 
-.picsum-img-wrapper {
-    margin-bottom: 50px;
+.slide {
+  flex: 0 0 100%;
+  min-width: 0;
 }
 
-.ng_template {
-    width: 200px;
-    height: 200px;
-}
+/* Phones: keep the arrows beside the card instead of on top of the photo and the name */
+@media (max-width: 575.98px) {
+  .slide {
+    padding: 0 5%;
+  }
 
+  .carousel-control-prev,
+  .carousel-control-next {
+    width: 7%;
+  }
+
+  .carousel-control-prev-icon,
+  .carousel-control-next-icon {
+    margin: 0 !important;
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+}

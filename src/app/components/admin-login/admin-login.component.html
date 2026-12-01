@@ -1,10 +1,4 @@
-<div class="carousel slide carousel-top mb-5" data-ride="carousel">
-  <div class="carousel-inner">
-    <div class="carousel-item active">
-      <img class="d-block w-100 carousel-item-crop" src="assets/carousel/silicon_banner.webp" alt="First slide">
-    </div>
-  </div>
-</div>
+<app-banner></app-banner>
 
 <div class="container mt-5 mb-5">
   <div class="row row justify-content-center">
@@ -28,7 +22,7 @@
             <button id="btn-logged" type="button" class="btn btn-outline-primary" disabled>
               <span class="mx-2">Logged in as {{user.name}}</span>
               <img
-                [src]="user.photoUrl"
+                [src]="user.photoUrl" referrerpolicy="no-referrer"
                 alt="Avatar"
                 class="avatar"
                  />

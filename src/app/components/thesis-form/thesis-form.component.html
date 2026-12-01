@@ -1,172 +1,94 @@
-<div class="carousel slide carousel-top mb-5" data-ride="carousel">
-  <div class="carousel-inner">
-    <div class="carousel-item active">
-      <img class="d-block w-100 carousel-item-crop" src="assets/carousel/silicon_banner.webp" alt="First slide">
-    </div>
-  </div>
-</div>
- 
+<app-banner></app-banner>
+
 <div class="container mt-5">
-  <!-- add col (only if logged) -->
-  <ng-container *ngIf="!isLogged; else loggedBlock">
-    <p class="lead">
-      You are not authorized to edit this page!
-    </p>
-  </ng-container>
-  <ng-template #loggedBlock>
-    <div class="row mb-5">
-      <div class="col-12 col-lg-3"></div>
-      <div class="col-12 col-lg-6">
-        <div class="row justify-content-start">
-          <h1 class="fs-3 pb-3">Add new thesis proposal</h1>
-        </div>
-        <form #thesisForm="ngForm" class="needs-validation" (ngSubmit)="onSubmit()" novalidate>
-          <div class="fs-6">
-            <div class="form-floating mb-3">
-              <input type="text" class="form-control" id="author" placeholder="Author" required minlength="5"
-                [(ngModel)]="thesis.author" name="author" #author="ngModel" [ngClass]="{'': author.untouched,
-                                      'is-invalid': author.invalid && (author.dirty || author.touched),
-                                      'is-valid': author.valid}">
-              <label for="author">Author</label>
-              <div [hidden]="author.valid" class="invalid-tooltip">
-                Author is required.
-              </div>
-              <div [hidden]="author.pristine" class="invalid-tooltip">
-                Author must be at least 5 characters long.
-              </div>
-            </div>
-            <div class="form-floating mb-3">
-              <input type="text" class="form-control" id="email" placeholder="Email" required minlength="8"
-                [(ngModel)]="thesis.email" name="email" #email="ngModel" [ngClass]="{'': email.untouched,
-                                                  'is-invalid': email.invalid && (email.dirty || email.touched),
-                                                  'is-valid': email.valid}">
-              <label for="email">E-mail</label>
-              <div [hidden]="email.valid" class="invalid-tooltip">
-                E-mail is required.
-              </div>
-              <div [hidden]="email.pristine" class="invalid-tooltip">
-                E-mail must be at least 5 characters long.
-              </div>
-            </div>
-            <div class="form-floating mb-3">
-              <input type="text" class="form-control" id="title" placeholder="Title"
-              required minlength="8" [(ngModel)]="thesis.title" name="title" #title="ngModel"
-              [ngClass]="{'': title.untouched,
-                          'is-invalid': title.invalid && (title.dirty || title.touched),
-                          'is-valid': title.valid}">
-              <label for="title">Title</label>
-              <div [hidden]="title.valid" class="invalid-tooltip">
-                Title is required.
-              </div>
-              <div [hidden]="title.pristine" class="invalid-tooltip">
-                Title must be at least 8 characters long.
-              </div>
-            </div>
-            <div class="form-floating mb-3">
-              <textarea type="text" class="form-control" id="description" placeholder="Description" 
-              required minlength="20" [(ngModel)]="thesis.description" name="description" #description="ngModel"
-              [ngClass]="{'': description.untouched,
-                          'is-invalid': description.invalid && (description.dirty || description.touched),
-                          'is-valid': description.valid}">
-              </textarea>
-              <label for="description">Description</label>
-              <div [hidden]="description.valid" class="invalid-tooltip">
-                Description is required.
-              </div>
-              <div [hidden]="description.pristine" class="invalid-tooltip">
-                Description must be at least 20 characters long.
-              </div>
-            </div>
-            <div class="mb-3">
-              <label class="form-label" for="radioType">Type of thesis:</label>
-              <div class="form-check">
-                <input class="form-check-input" type="checkbox" name="checkBachelor" id="bachelor" value="bachelor" checked
-                required [(ngModel)]="thesis.master" name="master" #master="ngModel"
-                [ngClass]="{'': master.untouched,
-                          'is-invalid': (master.invalid && (master.dirty || master.touched)) && (bachelor.invalid && (bachelor.dirty || bachelor.touched)),
-                          'is-valid': master.valid}">
-                <label class="form-check-label" for="bachelor">
-                  Bachelor thesis
-                </label>
-              </div>
-              <div class="form-check">
-                <input class="form-check-input" type="checkbox" name="checkMaster" id="master" value="master"
-                required [(ngModel)]="thesis.bachelor" name="bachelor" #bachelor="ngModel"
-                [(ngModel)]="thesis.bachelor"
-                [ngClass]="{'': bachelor.untouched,
-                          'is-invalid': (master.invalid && (master.dirty || master.touched)) && (bachelor.invalid && (bachelor.dirty || bachelor.touched)),
-                          'is-valid': bachelor.valid}">
-                <label class="form-check-label" for="master">
-                  Master thesis
-                </label>
-              </div>
-              <div [hidden]="bachelor.valid || bachelor.pristine || master.valid || master.pristine" class="invalid-tooltip">
-                Type is required.
-              </div>
-            </div>
-            <div class="mb-3">
-              <label class="form-label" for="radioStatus">Status:</label>
-              <div class="form-check">
-                <input class="form-check-input" type="radio" name="radioStatus" id="available" value="available" checked
-                  [(ngModel)]="thesis.status" name="status" #status="ngModel" [ngClass]="{'': status.untouched,
-                                                    'is-invalid': status.invalid && (status.dirty || status.touched),
-                                                    'is-valid': status.valid}">
-                <label class="form-check-label" for="available">
-                  Available
-                </label>
-              </div>
-              <div class="form-check">
-                <input class="form-check-input" type="radio" name="radioStatus" id='ongoing' value='ongoing'
-                  [(ngModel)]="thesis.status" name="status" #status="ngModel" [ngClass]="{'': status.untouched,
-                                      'is-invalid': status.invalid && (status.dirty || status.touched),
-                                      'is-valid': status.valid}">
-                <label class="form-check-label" for='ongoing'>
-                  Ongoing
-                </label>
-              </div>
-              <div class="form-check">
-                <input class="form-check-input" type="radio" name="radioStatus" id="done" value="done"
-                  [(ngModel)]="thesis.status" name="status" #status="ngModel" [(ngModel)]="thesis.status" [ngClass]="{'': status.untouched,
-                                      'is-invalid': status.invalid && (status.dirty || status.touched),
-                                      'is-valid': status.valid}">
-                <label class="form-check-label" for="done">
-                  Done
-                </label>
-              </div>
-              <div [hidden]="status.valid || status.pristine" class="invalid-tooltip">
-                Status is required.
-              </div>
-            </div>
-            <div class="mb-3">
-              <label class="form-label" for="img">Picture:</label>
-              <input type="file" class="form-control" id="img"
-              [(ngModel)]="imgBlob" name="img" #img="ngModel" (change)="onImgChange($event)"
-              [ngClass]="{'': img.untouched,
-                          'is-invalid': !validImgFile,
-                          'is-valid': thesis.imgRef || validImgFile}">
-              <div [hidden]="thesis.imgRef || validImgFile" class="invalid-tooltip">
-                Img must be png, jpg or jpeg.
-              </div>
-            </div>
-            <div class="mb-3">
-              <label class="form-label" for="pdf">PDF:</label>
-              <input type="file" class="form-control" id="pdf" required
-              [(ngModel)]="PDFBlob" name="pdf" #pdf="ngModel" (change)="onPDFChange($event)"
-              [ngClass]="{'': pdf.untouched,
-                          'is-invalid': !validPDFFile && (pdf.dirty || pdf.touched),
-                          'is-valid': thesis.pdfRef || (pdf.valid && validPDFFile)}">
-              <div [hidden]="thesis.pdfRef || (pdf.valid && validPDFFile) || pdf.pristine" class="invalid-tooltip">
-                PDF is required.
-              </div>
-            </div>
-            <div class="col-12 mb-3">
-              <button class="btn btn-primary" type="submit"
-              [disabled]="!manualValidForm && !thesisForm.form.valid">Submit form</button>
-            </div>
-          </div>
-        </form>
+  <div class="row mb-5">
+    <div class="col-12 col-lg-3"></div>
+    <div class="col-12 col-lg-6">
+      <div class="row justify-content-start">
+        <h1 class="fs-3 pb-3">{{ thesis.id ? 'Edit thesis proposal' : 'Add new thesis proposal' }}</h1>
       </div>
-      <div class="col-12 col-lg-3"></div>
+
+      <p *ngIf="loadingThesis" class="text-muted">Loading...</p>
+
+      <form *ngIf="!loadingThesis" #thesisForm="ngForm" (ngSubmit)="onSubmit()" novalidate>
+        <div class="form-floating mb-3">
+          <input type="text" class="form-control" id="author" placeholder="Author" required minlength="5"
+            [(ngModel)]="thesis.author" name="author" #author="ngModel"
+            [class.is-invalid]="author.invalid && author.touched" [class.is-valid]="author.valid && author.touched">
+          <label for="author">Author</label>
+          <div class="invalid-feedback">Author is required (at least 5 characters).</div>
+        </div>
+
+        <div class="form-floating mb-3">
+          <input type="email" class="form-control" id="email" placeholder="Email" required email
+            [(ngModel)]="thesis.email" name="email" #email="ngModel"
+            [class.is-invalid]="email.invalid && email.touched" [class.is-valid]="email.valid && email.touched">
+          <label for="email">E-mail</label>
+          <div class="invalid-feedback">A valid e-mail address is required.</div>
+        </div>
+
+        <div class="form-floating mb-3">
+          <input type="text" class="form-control" id="title" placeholder="Title" required minlength="8"
+            [(ngModel)]="thesis.title" name="title" #title="ngModel"
+            [class.is-invalid]="title.invalid && title.touched" [class.is-valid]="title.valid && title.touched">
+          <label for="title">Title</label>
+          <div class="invalid-feedback">Title is required (at least 8 characters).</div>
+        </div>
+
+        <div class="form-floating mb-3">
+          <textarea class="form-control description" id="description" placeholder="Description" required minlength="20"
+            [(ngModel)]="thesis.description" name="description" #description="ngModel"
+            [class.is-invalid]="description.invalid && description.touched" [class.is-valid]="description.valid && description.touched"></textarea>
+          <label for="description">Description</label>
+          <div class="invalid-feedback">Description is required (at least 20 characters).</div>
+        </div>
+
+        <fieldset class="mb-3">
+          <legend class="form-label fs-6 mb-2">Type of thesis:</legend>
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="bachelor" name="bachelor" [(ngModel)]="thesis.bachelor">
+            <label class="form-check-label" for="bachelor">Bachelor thesis</label>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="master" name="master" [(ngModel)]="thesis.master">
+            <label class="form-check-label" for="master">Master thesis</label>
+          </div>
+          <div class="text-danger small" *ngIf="!thesis.bachelor && !thesis.master && thesisForm.submitted">Select at least one type.</div>
+        </fieldset>
+
+        <fieldset class="mb-3">
+          <legend class="form-label fs-6">Status:</legend>
+          <div class="form-check" *ngFor="let s of statuses">
+            <input class="form-check-input" type="radio" [id]="'status-' + s" name="status" [value]="s" [(ngModel)]="thesis.status">
+            <label class="form-check-label" [for]="'status-' + s">{{ s | titlecase }}</label>
+          </div>
+        </fieldset>
+
+        <div class="mb-3">
+          <label class="form-label" for="img">Picture (optional, PNG/JPG/WebP, resized automatically):</label>
+          <input type="file" class="form-control" id="img" accept="image/png,image/jpeg,image/webp"
+            (change)="onImgChange($event)" [class.is-invalid]="!validImgFile">
+          <div class="invalid-feedback">The picture must be PNG, JPG or WebP.</div>
+          <img *ngIf="imgPreview" [src]="imgPreview" class="preview mt-2" alt="Selected picture preview">
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label" for="pdf">PDF{{ thesis.pdfRef ? ' (leave empty to keep the current one)' : '' }}:</label>
+          <input type="file" class="form-control" id="pdf" accept="application/pdf"
+            (change)="onPDFChange($event)" [class.is-invalid]="pdfError">
+          <div class="invalid-feedback">{{ pdfError }}</div>
+        </div>
+
+        <div class="col-12 mb-3 d-flex align-items-center gap-3">
+          <button class="btn btn-primary" type="submit" [disabled]="saving || !canSubmit(thesisForm.form.valid)">
+            <span *ngIf="saving" class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+            {{ saving ? savingStep : 'Submit form' }}
+          </button>
+          <a routerLink="/thesis-proposals" class="btn btn-link">Cancel</a>
+        </div>
+        <div *ngIf="errorMessage" class="alert alert-danger mt-3" role="alert">{{ errorMessage }}</div>
+      </form>
     </div>
-  </ng-template>
+    <div class="col-12 col-lg-3"></div>
+  </div>
 </div>

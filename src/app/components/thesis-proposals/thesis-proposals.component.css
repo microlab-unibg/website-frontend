@@ -27,7 +27,6 @@
   background: 
     linear-gradient(#FFF 0 0) padding-box,
     linear-gradient(to right, #a5213f, #613f8d) border-box !important;
-  padding: 10px;
   border-width: 2px;
   border-style: solid;
   border-radius: 13px;
@@ -166,4 +165,55 @@
 .show {
   overflow: visible;
   height: auto;
+}
+
+/* Filter button: same look as before (no caret) */
+.filter-btn::after {
+  display: none;
+}
+
+/* Loading placeholders */
+.skeleton-card {
+  border-color: #e3e7ee;
+}
+
+.skeleton {
+  background: linear-gradient(90deg, #eef1f6 25%, #f7f9fc 50%, #eef1f6 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s infinite linear;
+  border-radius: 13px;
+}
+
+.skeleton-line {
+  height: 0.9rem;
+  border-radius: 6px;
+}
+
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+/*
+ * Thesis picture: same frame for every card (8px side margins, 200px tall, rounded),
+ * always filled by the image.
+ */
+.thesis-media {
+  height: 200px;
+  margin: 0.5rem 0.5rem 10px;
+  border-radius: 10px;
+  overflow: hidden;
+  background-color: #ffffff;
+  box-shadow: inset 0 0 0 1px rgba(19, 48, 102, 0.08);
+}
+
+.thesis-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.thesis-media.skeleton {
+  border-radius: 10px;
 }

@@ -69,3 +69,8 @@ a:hover {
 .logo {
   height: 35px;
 }
+/* Keyboard focus on menu items looks like hover */
+.navbar-nav > li > .dropdown-menu > .dropdown-item:focus {
+    background-color: #133066;
+    color: #0096ff;
+}

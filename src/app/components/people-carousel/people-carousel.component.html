@@ -1,6 +1,23 @@
-<ngb-carousel *ngIf="people" #carousel [interval]="3000" [pauseOnHover]="pauseOnHover" [pauseOnFocus]="pauseOnFocus"
-    (slide)="onSlide($event)">
-    <ng-template class="ng_template" ngbSlide *ngFor="let person of people; index as i">
+<div class="carousel slide" aria-roledescription="carousel" aria-label="People" tabindex="0"
+  (mouseenter)="pause(true)" (mouseleave)="pause(false)" (focusin)="pause(true)" (focusout)="pause(false)"
+  (keydown.arrowLeft)="user('prev')" (keydown.arrowRight)="user('next')">
+  <div class="carousel-indicators">
+    <button *ngFor="let p of people; let i = index" type="button" data-bs-target="" [class.active]="i === index"
+      [attr.aria-label]="p.fullname" [attr.aria-current]="i === index" (click)="user(i)"></button>
+  </div>
+  <div class="carousel-inner" (touchstart)="touchStart($event)" (touchmove)="touchMove($event)" (touchend)="touchEnd()" (touchcancel)="touchEnd()">
+    <div class="track" [style.transform]="transform" [style.transition]="transition" (transitionend)="onTransitionEnd($event)">
+      <div class="slide" *ngFor="let person of slides; let i = index" [attr.aria-hidden]="i !== pos">
         <app-person-card [personInfo]="person"></app-person-card>
-    </ng-template>
-</ngb-carousel>
+      </div>
+    </div>
+  </div>
+  <button class="carousel-control-prev" type="button" (click)="user('prev')">
+    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+    <span class="visually-hidden">Previous</span>
+  </button>
+  <button class="carousel-control-next" type="button" (click)="user('next')">
+    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+    <span class="visually-hidden">Next</span>
+  </button>
+</div>
