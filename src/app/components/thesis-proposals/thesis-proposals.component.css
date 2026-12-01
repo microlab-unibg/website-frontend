@@ -27,7 +27,6 @@
   background: 
     linear-gradient(#FFF 0 0) padding-box,
     linear-gradient(to right, #a5213f, #613f8d) border-box !important;
-  padding: 10px;
   border-width: 2px;
   border-style: solid;
   border-radius: 13px;
@@ -193,4 +192,34 @@
 @keyframes shimmer {
   from { background-position: 200% 0; }
   to { background-position: -200% 0; }
+}
+
+/*
+ * Thesis picture: same frame for every card (8px side margins, 200px tall, rounded).
+ * Photos fill the frame; diagrams, logos and screenshots whose shape is far from
+ * the frame's are shown whole instead of being cropped.
+ */
+.thesis-media {
+  height: 200px;
+  margin: 0.5rem 0.5rem 10px;
+  border-radius: 10px;
+  overflow: hidden;
+  background-color: #ffffff;
+  box-shadow: inset 0 0 0 1px rgba(19, 48, 102, 0.08);
+}
+
+.thesis-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.thesis-media img.fit-contain {
+  object-fit: contain;
+  padding: 10px;
+}
+
+.thesis-media.skeleton {
+  border-radius: 10px;
 }

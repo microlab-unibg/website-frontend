@@ -40,7 +40,7 @@
     <ng-container *ngIf="loading">
       <div *ngFor="let s of skeletons" class="col col-12 col-sm-12 col-md-6 col-lg-6 col-xl-4 text-container px-lg-2 mb-5 d-flex align-self-stretch" aria-hidden="true">
         <div class="card card-border-custom border-custom-cards w-100 skeleton-card">
-          <div class="px-2 pt-2" style="margin-top: 24px; margin-bottom: 10px"><div class="skeleton carousel-item-crop"></div></div>
+          <div class="thesis-media skeleton" style="margin-top: 24px"></div>
           <div class="card-body">
             <div class="skeleton skeleton-line w-75 mb-3"></div>
             <div class="skeleton skeleton-line mb-2"></div>
@@ -82,13 +82,13 @@
               'bg-done': t.status == 'done',
               }">{{ t.status | titlecase }}</span>
           </div>
-          <ng-container *ngIf="t.imgUrl; else noImg">
-            <img [src]="t.imgUrl" class="card-img-top carousel-item-crop px-2 pt-2" [ngClass]="{'img-done': t.status == 'done'}" alt="" style="margin-bottom: 10px" loading="lazy" decoding="async">
-          </ng-container>
-          <ng-template #noImg>
-            <img [src]="placeholderImg" class="card-img-top carousel-item-crop px-2 pt-2" [ngClass]="{'img-done': t.status == 'done'}" alt=""
-            loading="lazy" decoding="async" [style]="'margin-bottom: 10px; filter: hue-rotate(' + hue(t.id) + 'deg)'">
-          </ng-template>
+          <div class="thesis-media" [class.img-done]="t.status == 'done'">
+            <img *ngIf="t.imgUrl; else noImg" [src]="t.imgUrl" alt="" loading="lazy" decoding="async"
+              [class.fit-contain]="contain.has(t.id)" (load)="onImgLoad($event, t)">
+            <ng-template #noImg>
+              <img [src]="placeholderImg" alt="" loading="lazy" decoding="async" [style.filter]="'hue-rotate(' + hue(t.id) + 'deg)'">
+            </ng-template>
+          </div>
           <div class="card-body d-flex flex-column">
             <h5 class="card-title">{{ t.title }}</h5>
             <p class="card-text card-collapse mb-0" [class.show]="expanded.has(t.id)">

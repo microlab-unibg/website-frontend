@@ -42,6 +42,8 @@ export class ThesisProposalsComponent implements OnInit, OnDestroy {
   filteredThesis: Thesis[] = [];
   filterSelection: Filter = 'All';
   expanded = new Set<string>();
+  /** theses whose picture is shown whole (object-fit: contain) */
+  contain = new Set<string>();
   optimizing = false;
   optimizeMessage = '';
 
@@ -120,6 +122,21 @@ export class ThesisProposalsComponent implements OnInit, OnDestroy {
       type === 'Bachelor' ? this.thesis.filter(t => t.bachelor) :
       type === 'Master' ? this.thesis.filter(t => t.master) :
       this.thesis;
+  }
+
+  /** Crop photos to fill the frame; show diagrams/logos with a very different shape whole */
+  onImgLoad(e: Event, t: Thesis) {
+    const img = e.target as HTMLImageElement;
+    const box = img.parentElement?.getBoundingClientRect();
+    if (!img.naturalWidth || !box?.height) {
+      return;
+    }
+    const ratio = (img.naturalWidth / img.naturalHeight) / (box.width / box.height);
+    const fitsWell = ratio > 0.75 && ratio < 1.35;
+    if (!fitsWell && !this.contain.has(t.id)) {
+      this.contain.add(t.id);
+      this.cdr.markForCheck();
+    }
   }
 
   toggle(t: Thesis) {
