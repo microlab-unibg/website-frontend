@@ -5,13 +5,18 @@
   touch-action: pan-y;
 }
 
-.slide {
-  animation: fade 0.35s ease;
+.viewport {
+  overflow: hidden;
 }
 
-@keyframes fade {
-  from { opacity: 0.2; }
-  to { opacity: 1; }
+.track {
+  display: flex;
+  will-change: transform;
+}
+
+.slide {
+  flex: 0 0 100%;
+  min-width: 0;
 }
 
 .nav-btn {

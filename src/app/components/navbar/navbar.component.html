@@ -11,15 +11,15 @@
       <li class="nav-item">
         <a class="nav-link mx-2" routerLink="/research-interest" routerLinkActive="active" (click)="close()">Research interest</a>
       </li>
-      <li class="nav-item dropdown mx-2" (focusout)="onDropdownBlur($event)">
+      <li class="nav-item dropdown mx-2">
         <button type="button" class="nav-link dropdown-toggle btn btn-link" id="projectsDropdown"
           [attr.aria-expanded]="projectsOpen" aria-haspopup="true" (click)="projectsOpen = !projectsOpen"
           (keydown.escape)="projectsOpen = false">Projects</button>
-        <div class="dropdown-menu" [class.show]="projectsOpen" aria-labelledby="projectsDropdown" (click)="projectsOpen = false">
-          <a class="dropdown-item" href="https://cms.cern/" target="_blank" rel="noopener">CMS</a>
-          <a class="dropdown-item" href="https://gaps1.astro.ucla.edu/gaps/" target="_blank" rel="noopener">GAPS</a>
-          <a class="dropdown-item" href="https://www.belle2.org/" target="_blank" rel="noopener">BELLE2</a>
-          <a class="dropdown-item" href="https://www.centronazionalemost.it/" target="_blank" rel="noopener">MOST</a>
+        <div class="dropdown-menu" [class.show]="projectsOpen" aria-labelledby="projectsDropdown" (keydown.escape)="projectsOpen = false">
+          <a class="dropdown-item" href="https://cms.cern/" target="_blank" rel="noopener" (click)="closeAfterClick()">CMS</a>
+          <a class="dropdown-item" href="https://gaps1.astro.ucla.edu/gaps/" target="_blank" rel="noopener" (click)="closeAfterClick()">GAPS</a>
+          <a class="dropdown-item" href="https://www.belle2.org/" target="_blank" rel="noopener" (click)="closeAfterClick()">BELLE2</a>
+          <a class="dropdown-item" href="https://www.centronazionalemost.it/" target="_blank" rel="noopener" (click)="closeAfterClick()">MOST</a>
         </div>
       </li>
       <li class="nav-item">

@@ -1,14 +1,18 @@
 <section class="people-carousel" aria-roledescription="carousel" aria-label="People"
   (mouseenter)="pause(true)" (mouseleave)="pause(false)" (focusin)="pause(true)" (focusout)="pause(false)"
-  (touchstart)="touchStart($event)" (touchend)="touchEnd($event)"
-  (keydown.arrowLeft)="user(index - 1)" (keydown.arrowRight)="user(index + 1)">
-  <div class="slide" aria-live="polite">
-    <app-person-card [personInfo]="people[index]"></app-person-card>
+  (keydown.arrowLeft)="user('prev')" (keydown.arrowRight)="user('next')">
+  <div class="viewport" (touchstart)="touchStart($event)" (touchmove)="touchMove($event)" (touchend)="touchEnd()" (touchcancel)="touchEnd()">
+    <div class="track" [style.transform]="transform" [style.transition]="transition" (transitionend)="onTransitionEnd($event)">
+      <div class="slide" *ngFor="let person of slides; let i = index"
+        [attr.aria-hidden]="i !== pos" [attr.inert]="i !== pos ? '' : null">
+        <app-person-card [personInfo]="person"></app-person-card>
+      </div>
+    </div>
   </div>
-  <button type="button" class="nav-btn prev" aria-label="Previous person" (click)="user(index - 1)">
+  <button type="button" class="nav-btn prev" aria-label="Previous person" (click)="user('prev')">
     <span class="carousel-control-prev-icon" aria-hidden="true"></span>
   </button>
-  <button type="button" class="nav-btn next" aria-label="Next person" (click)="user(index + 1)">
+  <button type="button" class="nav-btn next" aria-label="Next person" (click)="user('next')">
     <span class="carousel-control-next-icon" aria-hidden="true"></span>
   </button>
   <div class="dots">

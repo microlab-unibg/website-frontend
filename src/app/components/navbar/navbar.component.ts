@@ -42,11 +42,9 @@ export class NavbarComponent implements OnInit, OnDestroy {
     }
   }
 
-  onDropdownBlur(e: FocusEvent) {
-    const li = e.currentTarget as HTMLElement;
-    if (!li.contains(e.relatedTarget as Node | null)) {
-      this.projectsOpen = false;
-    }
+  /** Let the browser follow the link first, then close the menus */
+  closeAfterClick() {
+    setTimeout(() => this.close());
   }
 
   close() {

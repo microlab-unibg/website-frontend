@@ -78,12 +78,14 @@ export const PEOPLE: Person[] = [
   },
 ];
 
-const INTERVAL_MS = 4000;
+const INTERVAL_MS = 4500;
+const TRANSITION = 'transform 0.6s cubic-bezier(0.25, 0.8, 0.25, 1)';
 
 /**
- * Lightweight carousel (replaces ngb-carousel, keeping ng-bootstrap out of the initial bundle).
- * Auto-advances, pauses on hover/focus and when the tab is hidden, supports swipe and arrow keys,
- * and respects prefers-reduced-motion.
+ * Lightweight sliding carousel (keeps ng-bootstrap out of the initial bundle).
+ * Slides move with a CSS transform; a clone of the first slide at the end makes the loop seamless.
+ * Auto-advances, pauses on hover/focus, when off-screen or the tab is hidden, follows the finger
+ * on swipe, supports arrow keys and respects prefers-reduced-motion.
  */
 @Component({
   selector: 'app-people-carousel',
@@ -93,19 +95,38 @@ const INTERVAL_MS = 4000;
 })
 export class PeopleCarouselComponent implements OnInit, OnDestroy {
   readonly people = PEOPLE;
-  index = 0;
+  /** people + clone of the first one */
+  readonly slides = [...PEOPLE, PEOPLE[0]];
+  /** position in `slides` (0..n) */
+  pos = 0;
+  transition = TRANSITION;
+  dragPx = 0;
 
   private timer: ReturnType<typeof setInterval> | null = null;
   private paused = false;
   private touchX: number | null = null;
+  private touchY = 0;
+  private width = 1;
   private observer?: IntersectionObserver;
   private visible = true;
+  private readonly reduced = typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   private readonly onVisibility = () => this.restart();
 
   constructor(private cdr: ChangeDetectorRef, private zone: NgZone, private host: ElementRef<HTMLElement>) {}
 
+  /** index of the person shown (for the dots) */
+  get index(): number {
+    return this.pos % this.people.length;
+  }
+
+  get transform(): string {
+    return `translate3d(calc(${-this.pos * 100}% + ${this.dragPx}px), 0, 0)`;
+  }
+
   ngOnInit() {
-    // Preload the next picture so slides change without a blank frame
+    if (this.reduced) {
+      this.transition = 'none';
+    }
     this.preload(1);
     document.addEventListener('visibilitychange', this.onVisibility);
     if ('IntersectionObserver' in window) {
@@ -124,19 +145,39 @@ export class PeopleCarouselComponent implements OnInit, OnDestroy {
     document.removeEventListener('visibilitychange', this.onVisibility);
   }
 
-  go(i: number) {
-    const n = this.people.length;
-    this.index = (i + n) % n;
-    this.preload(this.index + 1);
-    this.cdr.markForCheck();
+  next() {
+    if (this.pos >= this.people.length) {
+      return; // wait for the jump back from the clone
+    }
+    this.moveTo(this.pos + 1);
   }
 
-  next() { this.go(this.index + 1); }
-  prev() { this.go(this.index - 1); }
+  prev() {
+    if (this.pos === 0) {
+      // jump (without animation) to the clone of the first slide, then slide back
+      this.jump(this.people.length);
+      requestAnimationFrame(() => requestAnimationFrame(() => this.zone.run(() => this.moveTo(this.people.length - 1))));
+    } else {
+      this.moveTo(this.pos - 1);
+    }
+  }
 
-  user(i: number) {
-    this.go(i);
+  user(dir: 'prev' | 'next' | number) {
+    if (dir === 'prev') {
+      this.prev();
+    } else if (dir === 'next') {
+      this.next();
+    } else {
+      this.moveTo(dir);
+    }
     this.restart();
+  }
+
+  /** after sliding onto the clone, snap back to the real first slide */
+  onTransitionEnd(e: TransitionEvent) {
+    if (e.target === e.currentTarget && this.pos === this.people.length) {
+      this.jump(0);
+    }
   }
 
   pause(p: boolean) {
@@ -146,28 +187,65 @@ export class PeopleCarouselComponent implements OnInit, OnDestroy {
 
   touchStart(e: TouchEvent) {
     this.touchX = e.touches[0].clientX;
-    this.pause(true);
+    this.touchY = e.touches[0].clientY;
+    this.width = this.host.nativeElement.clientWidth || 1;
+    if (this.pos === this.people.length) {
+      this.jump(0);
+    }
+    this.transition = 'none';
+    this.paused = true;
+    this.stop();
   }
 
-  touchEnd(e: TouchEvent) {
-    if (this.touchX !== null) {
-      const dx = e.changedTouches[0].clientX - this.touchX;
-      if (Math.abs(dx) > 40) {
-        dx < 0 ? this.next() : this.prev();
-      }
+  touchMove(e: TouchEvent) {
+    if (this.touchX === null) {
+      return;
     }
+    const dx = e.touches[0].clientX - this.touchX;
+    const dy = e.touches[0].clientY - this.touchY;
+    if (Math.abs(dx) > Math.abs(dy)) {
+      this.dragPx = dx;
+      this.cdr.markForCheck();
+    }
+  }
+
+  touchEnd() {
+    const dx = this.dragPx;
     this.touchX = null;
+    this.dragPx = 0;
+    this.transition = this.reduced ? 'none' : TRANSITION;
+    if (Math.abs(dx) > Math.min(60, this.width * 0.2)) {
+      dx < 0 ? this.next() : this.prev();
+    }
+    this.cdr.markForCheck();
     this.pause(false);
   }
 
-  private preload(i: number) {
-    const p = this.people[i % this.people.length];
+  /** Warm the cache for the upcoming picture so it never pops in mid-slide */
+  private preload(pos: number) {
+    const p = this.slides[pos];
     if (p) {
       const img = new Image();
-      img.decoding = 'async';
       img.referrerPolicy = 'no-referrer';
       img.src = p.image_link;
     }
+  }
+
+  private moveTo(pos: number) {
+    this.preload(pos + 1);
+    this.transition = this.reduced ? 'none' : TRANSITION;
+    this.pos = pos;
+    this.cdr.markForCheck();
+    if (this.reduced && pos === this.people.length) {
+      this.pos = 0;
+    }
+  }
+
+  private jump(pos: number) {
+    this.transition = 'none';
+    this.pos = pos;
+    this.cdr.markForCheck();
+    this.cdr.detectChanges();
   }
 
   private stop() {
@@ -179,11 +257,10 @@ export class PeopleCarouselComponent implements OnInit, OnDestroy {
 
   private restart() {
     this.stop();
-    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (this.paused || reduced || !this.visible || document.hidden) {
+    if (this.paused || this.reduced || !this.visible || document.hidden) {
       return;
     }
-    // Run the timer outside Angular: only the slide change triggers change detection
+    // Timer runs outside Angular: only the slide change triggers change detection
     this.zone.runOutsideAngular(() => {
       this.timer = setInterval(() => this.zone.run(() => this.next()), INTERVAL_MS);
     });
