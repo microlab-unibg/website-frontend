@@ -1,6 +1,6 @@
 <div class="container">
     <div class="row justify-content-center align-items-center">
-        <div class="col-6 col-md-4 col-sm-6" [class.clickable]="personInfo.page_link" (click)="open()">
+        <div class="col-5 col-sm-6 col-md-4" [class.clickable]="personInfo.page_link" (click)="open()">
             <div class="row justify-content-center">
                 <div class="image-cropper d-none d-md-block">
                     <img class="person-image" [src]="personInfo.image_link" [alt]="personInfo.fullname" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
@@ -10,7 +10,7 @@
                 </div>
             </div>
         </div>
-        <div class="col-4 col-md-5 col-sm-4" [class.clickable]="personInfo.page_link" (click)="open()">
+        <div class="col-7 col-sm-4 col-md-5" [class.clickable]="personInfo.page_link" (click)="open()">
             <div class="row mb-2">
                 <span class="fs-4">{{ personInfo.fullname }}</span>
             </div>

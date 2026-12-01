@@ -11,3 +11,22 @@
   flex: 0 0 100%;
   min-width: 0;
 }
+
+/* Phones: keep the arrows beside the card instead of on top of the photo and the name */
+@media (max-width: 575.98px) {
+  .slide {
+    padding: 0 5%;
+  }
+
+  .carousel-control-prev,
+  .carousel-control-next {
+    width: 7%;
+  }
+
+  .carousel-control-prev-icon,
+  .carousel-control-next-icon {
+    margin: 0 !important;
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+}
