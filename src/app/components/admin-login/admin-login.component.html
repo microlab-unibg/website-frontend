@@ -4,7 +4,7 @@
   <div class="row justify-content-center">
     <div class="col-12 col-md-8 col-lg-6 text-center">
       <ng-container *ngIf="!isLogged; else loggedBlock">
-        <h2 class="fs-4 mb-4">To access your admin privileges, log in with your Google or UniBG account.</h2>
+        <h4 class="mb-4">In order to access to your admin privileges, login using your Google or UniBG account, please</h4>
         <div class="d-flex justify-content-center">
           <asl-google-signin-button type="standard" size="large"></asl-google-signin-button>
         </div>
@@ -14,7 +14,7 @@
           <span class="mx-2">Logged in as {{ user.name }}</span>
           <img *ngIf="user.photoUrl" [src]="user.photoUrl" alt="" class="avatar" width="40" height="40" referrerpolicy="no-referrer" />
         </button>
-        <h2 class="fs-5 mt-3">You can now edit the <a routerLink="/thesis-proposals">thesis proposals</a> section.</h2>
+        <h4 class="mt-3">You can now edit <a routerLink="/thesis-proposals">thesis proposals</a> section.</h4>
       </ng-template>
     </div>
   </div>

@@ -18,12 +18,14 @@
 }
 
 .person-name {
-  color: #133066;
   font-weight: 400;
 }
 
-a.person-card:hover .person-name {
-  color: #0096ff;
+/* Same look as the original card: plain text, clickable */
+a.person-card,
+a.person-card:hover {
+  color: inherit;
+  font-weight: 400;
 }
 
 @media (max-width: 575.98px) {

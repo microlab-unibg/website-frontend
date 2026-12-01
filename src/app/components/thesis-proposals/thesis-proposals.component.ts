@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnIni
 import { Router } from '@angular/router';
 import { NgbModal, NgbModalOptions } from '@ng-bootstrap/ng-bootstrap';
 import { faEnvelope, faFilePdf, faPenToSquare, faTrashCan } from '@fortawesome/free-regular-svg-icons';
-import { faFilter, faPlus, faWandMagicSparkles } from '@fortawesome/free-solid-svg-icons';
+import { faPlus, faWandMagicSparkles } from '@fortawesome/free-solid-svg-icons';
 import { Subject, distinctUntilChanged, switchMap, takeUntil } from 'rxjs';
 
 import { Thesis } from '@models/thesis';
@@ -29,7 +29,6 @@ export class ThesisProposalsComponent implements OnInit, OnDestroy {
   faTrashCan = faTrashCan;
   faPlus = faPlus;
   faEnvelope = faEnvelope;
-  faFilter = faFilter;
   faWand = faWandMagicSparkles;
 
   readonly placeholderImg = 'assets/web/banner/silicon-m-800.webp';

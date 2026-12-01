@@ -4,11 +4,11 @@
   <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
     <div class="d-flex flex-wrap align-items-center gap-2">
       <span class="fs-5">The listed theses are not suiting you?</span>
-      <a class="btn btn-outline-primary btn-custom" href="mailto:ulabunibg@gmail.com?subject=Richiesta%20tesi">Contact us!</a>
+      <a class="btn btn-outline-primary btn-custom" href="mailto:ulabunibg@gmail.com?subject=Richiesta%20tesi">Click to contact us!</a>
     </div>
     <div ngbDropdown placement="bottom-end" display="dynamic">
-      <button class="btn" type="button" id="thesisFilter" ngbDropdownToggle>
-        Filter: {{ filterSelection }} <fa-icon [icon]="faFilter" class="ms-1"></fa-icon>
+      <button class="btn filter-btn" type="button" id="thesisFilter" ngbDropdownToggle>
+        Filter: {{ filterSelection }} <svg class="bi " width="1em" height="1em" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6 10.5a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 0 1h-3a.5.5 0 0 1-.5-.5zm-2-3a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-7a.5.5 0 0 1-.5-.5zm-2-3a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5z"/></svg>
       </button>
       <div ngbDropdownMenu aria-labelledby="thesisFilter">
         <button ngbDropdownItem type="button" (click)="filterThesis('All')">All</button>
@@ -53,7 +53,7 @@
     </div>
 
     <div *ngIf="!loading && !loadError && filteredThesis.length === 0" class="col-12">
-      <p class="lead">We are sorry but there are no theses available at this time!</p>
+      <p class="lead">We are sorry but there are no thesis available at this time!</p>
       <p class="lead">Come back later!</p>
     </div>
 
@@ -85,8 +85,8 @@
         </div>
 
         <div class="card-body d-flex flex-column">
-          <h2 class="card-title">{{ t.title }}</h2>
-          <p class="card-text mb-1 description" [class.clamped]="!expanded.has(t.id)">{{ t.description }}</p>
+          <h5 class="card-title">{{ t.title }}</h5>
+          <p class="card-text mb-0 description" [class.clamped]="!expanded.has(t.id)">{{ t.description }}</p>
           <button *ngIf="t.description.length > previewChars" type="button" class="btn btn-link p-0 mb-2 text-start show-more"
             (click)="toggle(t)" [attr.aria-expanded]="expanded.has(t.id)">
             {{ expanded.has(t.id) ? '- Show less' : '+ Show more' }}
@@ -98,7 +98,7 @@
                 ngbTooltip="Send an email to {{ t.author | titlecase }}" tooltipClass="tooltip-other" placement="bottom" triggers="hover">
                 <fa-icon [icon]="faEnvelope" class="me-1"></fa-icon>{{ t.author | titlecase }}
               </a>
-              <div class="last-update">Last update: {{ t.date }}</div>
+              <div class="last-update" [ngClass]="{'font-ongoing': t.status === 'ongoing', 'font-done': t.status === 'done', 'font-master': t.status === 'available' && t.master && !t.bachelor, 'font-bachelor': t.status === 'available' && t.bachelor && !t.master}">Last update: {{ t.date }}</div>
             </div>
             <div class="d-flex gap-3 flex-shrink-0 actions" [ngClass]="'tone-' + (t.status === 'available' ? (t.master && !t.bachelor ? 'master' : t.bachelor && !t.master ? 'bachelor' : 'both') : t.status)">
               <a *ngIf="t.pdfUrl" [href]="t.pdfUrl" target="_blank" rel="noopener" aria-label="Open PDF"

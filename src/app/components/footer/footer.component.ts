@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { faGithub, faResearchgate, faYoutube } from '@fortawesome/free-brands-svg-icons';
+import { faResearchgate } from '@fortawesome/free-brands-svg-icons';
 import { faEnvelope } from '@fortawesome/free-regular-svg-icons';
 
 @Component({
@@ -11,7 +11,5 @@ import { faEnvelope } from '@fortawesome/free-regular-svg-icons';
 export class FooterComponent {
   readonly faResearchgate = faResearchgate;
   readonly faEnvelope = faEnvelope;
-  readonly faGithub = faGithub;
-  readonly faYoutube = faYoutube;
   readonly year = new Date().getFullYear();
 }

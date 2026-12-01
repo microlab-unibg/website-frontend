@@ -30,8 +30,7 @@
 
 .card-title {
   color: #133066;
-  font-size: 1.2rem;
-  line-height: 1.3;
+  font-size: 1.25rem;
 }
 
 .description {
@@ -45,8 +44,14 @@
   overflow: hidden;
 }
 
+.show-more:hover {
+  color: #0096ff;
+}
+
 .show-more {
-  font-size: 0.9rem;
+  font-size: inherit;
+  line-height: inherit;
+  border: 0;
   font-weight: 500;
   text-decoration: none;
   color: #133066;
@@ -54,8 +59,12 @@
 
 .last-update {
   font-size: 8pt;
-  opacity: 0.85;
 }
+
+.font-master { color: #613f8d; }
+.font-bachelor { color: #a5213f; }
+.font-ongoing { color: #cd8900; }
+.font-done { color: #695c5b; }
 
 .min-w-0 {
   min-width: 0;
@@ -138,4 +147,9 @@
 @keyframes shimmer {
   from { background-position: 200% 0; }
   to { background-position: -200% 0; }
+}
+
+/* Original look: no caret, Bootstrap 'filter' icon */
+.filter-btn::after {
+  display: none;
 }
