@@ -59,12 +59,6 @@ export const PEOPLE: Person[] = [
     page_link: 'https://www.researchgate.net/profile/Giacomo-Secci'
   },
   {
-    fullname: "Matteo Verzeroli",
-    role: "Ph.D. Student",
-    image_link: "assets/web/people/verze.webp",
-    page_link: 'https://didattica-rubrica.unibg.it/ugov/person/88527'
-  },
-  {
     fullname: "Nicola Sana",
     role: "Ph.D. Student",
     image_link: "assets/web/people/nicola.webp",
